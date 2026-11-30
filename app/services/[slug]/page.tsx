@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { supabase } from "../../../lib/supabase";
 import {
-  ArrowLeft,
   ArrowRight,
   MessageCircle,
   Instagram,
@@ -178,7 +177,7 @@ export default function ServiceDetailPage() {
             यह Service उपलब्ध नहीं है।
           </p>
           <Link href="/" style={{ color: "#c084fc" }}>
-            Back to Home
+            Go to Home
           </Link>
         </div>
       </main>
@@ -241,19 +240,6 @@ export default function ServiceDetailPage() {
       }}
     >
       <div style={{ maxWidth: 1100, margin: "auto" }}>
-        <Link
-          href="/"
-          style={{
-            color: "#c084fc",
-            textDecoration: "none",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 8,
-          }}
-        >
-          <ArrowLeft size={18} />
-          Back to Home
-        </Link>
 
         {/* SERVICE INTRO */}
         <section
