@@ -5,18 +5,12 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import {
   ArrowRight,
-  Play,
   Sparkles,
-  Video,
-  Clapperboard,
-  Camera,
-  MonitorPlay,
   Instagram,
   Youtube,
   MessageCircle,
   CheckCircle2,
   Menu,
-  WandSparkles,
 } from "lucide-react";
 
 type PortfolioItem = {
@@ -72,6 +66,7 @@ const services = [
     desc: "Custom Creative Editing Projects",
   },
 ];
+
 const features = [
   "Creative and modern editing",
   "Attention to every detail",
@@ -113,7 +108,7 @@ export default function Home() {
     };
   }, []);
 
-  // Check whether the logged-in user is an approved admin
+  // Check approved admin
   useEffect(() => {
     let active = true;
 
@@ -139,8 +134,8 @@ export default function Home() {
 
       setIsAdmin(
         !profileError &&
-        profile?.role === "admin" &&
-        profile?.approved === true
+          profile?.role === "admin" &&
+          profile?.approved === true
       );
     }
 
@@ -152,15 +147,35 @@ export default function Home() {
   }, []);
 
   return (
-    <main>
+    <main
+      style={{
+        background: "#08070b",
+        color: "#f8f5ed",
+        overflow: "hidden",
+      }}
+    >
       {/* NAVBAR */}
-      <nav className="navbar">
+      <nav
+        className="navbar"
+        style={{
+          background: "rgba(5,5,9,0.96)",
+          borderBottom: "1px solid rgba(212,175,55,0.35)",
+        }}
+      >
         <div className="container nav-inner">
           <a href="#" className="brand">
-            <span className="brand-icon">SV</span>
-            <span>
+            <span
+              className="brand-icon"
+              style={{
+                border: "1px solid #d4af37",
+                color: "#f3d98b",
+              }}
+            >
+              SV
+            </span>
+            <span style={{ color: "#f3d98b" }}>
               SHAURYA
-              <small>VISUALS</small>
+              <small style={{ color: "#d4af37" }}>VISUALS</small>
             </span>
           </a>
 
@@ -194,116 +209,91 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* HERO */}
-      <section className="hero" id="home">
-        <div className="hero-orb orb-one" />
-        <div className="hero-orb orb-two" />
+      {/* ROYAL PHOTO BANNER */}
+      <section
+        id="home"
+        style={{
+          background: "#05040a",
+          paddingBottom: 38,
+          borderBottom: "1px solid rgba(212,175,55,0.25)",
+        }}
+      >
+        <img
+          src="/shaurya-visuals-banner.png"
+          alt="SHAURYA VISUALS - Premium Video Editing Studio"
+          fetchPriority="high"
+          style={{
+            display: "block",
+            width: "100%",
+            height: "auto",
+            objectFit: "cover",
+          }}
+        />
 
-        <div className="container hero-grid">
-          <div className="hero-content">
-            <div className="eyebrow">
-              <Sparkles size={15} />
-              CREATIVE VIDEO EDITING STUDIO
-            </div>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 15,
+            padding: "25px 15px 0",
+          }}
+        >
+          <a
+            href="#services"
+            className="primary-btn"
+            style={{
+              background: "linear-gradient(135deg,#d4af37,#f5df9b)",
+              color: "#100d06",
+              border: "1px solid #f5df9b",
+              boxShadow: "0 0 22px rgba(212,175,55,0.25)",
+            }}
+          >
+            Explore Services <ArrowRight size={18} />
+          </a>
 
-            <h1>
-              WE TURN YOUR
-              <br />
-              IDEAS INTO
-              <br />
-              <span className="gradient-text">VISUAL MAGIC.</span>
-            </h1>
-
-            <p>
-              Every frame tells a story. We transform ordinary
-              footage into extraordinary visual experiences
-              with creativity, passion and precision.
-            </p>
-
-            <div className="hero-actions">
-              <a href="/order" className="primary-btn">
-                Order Now <ArrowRight size={18} />
-              </a>
-
-              <a href="/track" className="outline-btn">
-                Track Your Order
-              </a>
-
-              <a href="#portfolio" className="outline-btn">
-                <Play size={17} /> View Our Work
-              </a>
-            </div>
-
-            <div className="hero-trust">
-              <span>
-                <CheckCircle2 size={16} /> Creative Editing
-              </span>
-              <span>
-                <CheckCircle2 size={16} /> Custom Projects
-              </span>
-            </div>
-          </div>
-
-          <div className="hero-visual">
-            <div className="visual-glow" />
-
-            <div className="visual-card glass">
-              <div className="visual-top">
-                <span className="live-dot" /> CREATIVE STUDIO
-                <span className="visual-dots">•••</span>
-              </div>
-
-              <div className="visual-screen">
-                <div className="screen-content">
-                  <Sparkles size={34} />
-                  <h2>CREATE.</h2>
-                  <h2 className="gradient-text">INSPIRE.</h2>
-                  <p>MAKE IT VISUAL.</p>
-                </div>
-
-                <div className="screen-ring ring-one" />
-                <div className="screen-ring ring-two" />
-              </div>
-
-              <div className="timeline">
-                <span className="timeline-play">
-                  <Play size={12} />
-                </span>
-                <div className="timeline-track">
-                  <span />
-                </div>
-                <span>00:24</span>
-              </div>
-
-              <div className="visual-bottom">
-                <span>✦ VIDEO EDITING</span>
-                <span>✦ MOTION DESIGN</span>
-              </div>
-            </div>
-
-            <div className="floating-tag tag-top">
-              <Sparkles size={17} /> Creative Vision
-            </div>
-
-            <div className="floating-tag tag-bottom">
-              <WandSparkles size={17} /> Premium Visuals
-            </div>
-          </div>
-        </div>
-
-        <div className="hero-bottom container">
-          <span>SCROLL TO EXPLORE</span>
-          <span className="scroll-line" />
-          <span>01 / 04</span>
+          <a
+            href="#contact"
+            className="outline-btn"
+            style={{
+              border: "1px solid #a855f7",
+              color: "#e9c8ff",
+              boxShadow: "0 0 18px rgba(147,51,234,0.2)",
+            }}
+          >
+            <MessageCircle size={18} /> Contact Us
+          </a>
         </div>
       </section>
 
       {/* ABOUT */}
-      <section className="section about" id="about">
+      <section
+        className="section about"
+        id="about"
+        style={{
+          background:
+            "linear-gradient(135deg,#0b090d,#15101c,#08070b)",
+        }}
+      >
         <div className="container about-grid">
-          <div className="about-art glass">
-            <div className="about-logo">SV</div>
-            <span className="about-caption">
+          <div
+            className="about-art glass"
+            style={{
+              border: "1px solid rgba(212,175,55,0.5)",
+              boxShadow: "0 0 35px rgba(212,175,55,0.08)",
+            }}
+          >
+            <div
+              className="about-logo"
+              style={{ color: "#e7c66a" }}
+            >
+              SV
+            </div>
+            <span
+              className="about-caption"
+              style={{ color: "#d4af37" }}
+            >
               CREATIVITY IN EVERY FRAME
             </span>
             <div className="about-decoration" />
@@ -311,13 +301,23 @@ export default function Home() {
 
           <div className="about-content">
             <div className="eyebrow">
-              <Sparkles size={15} /> WHO WE ARE
+              <Sparkles size={15} color="#d4af37" /> WHO WE ARE
             </div>
 
             <h2 className="section-title">
               NOT JUST EDITING.
               <br />
-              <span className="gradient-text">IT'S AN ART.</span>
+              <span
+                style={{
+                  color: "#e4bd55",
+                  background:
+                    "linear-gradient(90deg,#f5df9b,#c49a32)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                }}
+              >
+                IT'S AN ART.
+              </span>
             </h2>
 
             <p>
@@ -330,7 +330,7 @@ export default function Home() {
             <div className="feature-list">
               {features.map((item) => (
                 <div key={item}>
-                  <CheckCircle2 size={19} />
+                  <CheckCircle2 size={19} color="#d4af37" />
                   {item}
                 </div>
               ))}
@@ -341,6 +341,10 @@ export default function Home() {
               target="_blank"
               rel="noreferrer"
               className="outline-btn"
+              style={{
+                borderColor: "#d4af37",
+                color: "#f3d98b",
+              }}
             >
               Work With Us <ArrowRight size={17} />
             </a>
@@ -349,14 +353,19 @@ export default function Home() {
       </section>
 
       {/* SERVICES */}
-      <section className="section services" id="services">
+      <section
+        className="section services"
+        id="services"
+        style={{ background: "#0b090d" }}
+      >
         <div className="container">
           <div className="eyebrow centered">
-            <Sparkles size={15} /> WHAT WE DO
+            <Sparkles size={15} color="#d4af37" /> WHAT WE DO
           </div>
 
           <h2 className="section-title">
-            OUR <span className="gradient-text">SERVICES</span>
+            OUR{" "}
+            <span style={{ color: "#e4bd55" }}>SERVICES</span>
           </h2>
 
           <p className="section-subtitle">
@@ -365,20 +374,35 @@ export default function Home() {
 
           <div className="service-grid">
             {services.map((service, index) => (
-              <div className="card service-card" key={service.title}>
+              <div
+                className="card service-card"
+                key={service.title}
+                style={{
+                  background:
+                    "linear-gradient(145deg,#19131d,#0d0b10)",
+                  border: "1px solid rgba(212,175,55,0.32)",
+                  boxShadow: "0 8px 28px rgba(0,0,0,0.3)",
+                }}
+              >
                 <div className="service-icon">{service.icon}</div>
-                <span className="service-number">
+
+                <span
+                  className="service-number"
+                  style={{ color: "#d4af37" }}
+                >
                   0{index + 1}
                 </span>
+
                 <h3>{service.title}</h3>
                 <p>{service.desc}</p>
 
                 <a
-  href={`/services/${service.slug}`}
-  className="service-order-link"
->
-  View Details <ArrowRight size={16} />
-</a>
+                  href={`/services/${service.slug}`}
+                  className="service-order-link"
+                  style={{ color: "#e4bd55" }}
+                >
+                  View Details <ArrowRight size={16} />
+                </a>
               </div>
             ))}
           </div>
@@ -386,14 +410,19 @@ export default function Home() {
       </section>
 
       {/* PORTFOLIO */}
-      <section className="section portfolio" id="portfolio">
+      <section
+        className="section portfolio"
+        id="portfolio"
+        style={{ background: "#08070b" }}
+      >
         <div className="container">
           <div className="eyebrow centered">
-            <Sparkles size={15} /> OUR CREATIVE WORLD
+            <Sparkles size={15} color="#d4af37" /> OUR CREATIVE WORLD
           </div>
 
           <h2 className="section-title">
-            SELECTED <span className="gradient-text">WORK</span>
+            SELECTED{" "}
+            <span style={{ color: "#e4bd55" }}>WORK</span>
           </h2>
 
           <p className="section-subtitle">
@@ -407,7 +436,15 @@ export default function Home() {
           ) : projects.length > 0 ? (
             <div className="portfolio-grid">
               {projects.map((project) => (
-                <div className="portfolio-item" key={project.id}>
+                <div
+                  className="portfolio-item"
+                  key={project.id}
+                  style={{
+                    border: "1px solid rgba(212,175,55,0.3)",
+                    borderRadius: 14,
+                    overflow: "hidden",
+                  }}
+                >
                   {project.media_type?.toLowerCase() === "video" ? (
                     <video
                       src={project.media_url}
@@ -437,7 +474,7 @@ export default function Home() {
                   )}
 
                   <div className="portfolio-info">
-                    <span>
+                    <span style={{ color: "#d4af37" }}>
                       {(project.category || "CREATIVE PROJECT").toUpperCase()}
                     </span>
 
@@ -459,17 +496,29 @@ export default function Home() {
       </section>
 
       {/* PRICING */}
-      <section className="section pricing" id="pricing">
-        <div className="container pricing-box glass">
+      <section
+        className="section pricing"
+        id="pricing"
+        style={{ background: "#100d12" }}
+      >
+        <div
+          className="container pricing-box glass"
+          style={{
+            border: "1px solid rgba(212,175,55,0.4)",
+            boxShadow: "0 0 35px rgba(212,175,55,0.08)",
+          }}
+        >
           <div>
             <div className="eyebrow">
-              <Sparkles size={15} /> SIMPLE & FLEXIBLE
+              <Sparkles size={15} color="#d4af37" /> SIMPLE & FLEXIBLE
             </div>
 
             <h2 className="section-title">
               YOUR PROJECT.
               <br />
-              <span className="gradient-text">YOUR PRICE.</span>
+              <span style={{ color: "#e4bd55" }}>
+                YOUR PRICE.
+              </span>
             </h2>
 
             <p>
@@ -479,7 +528,10 @@ export default function Home() {
           </div>
 
           <div className="pricing-action">
-            <span className="price-label">
+            <span
+              className="price-label"
+              style={{ color: "#d4af37" }}
+            >
               CUSTOM PROJECT PRICING
             </span>
 
@@ -487,7 +539,14 @@ export default function Home() {
 
             <p>Get a quote based on your requirements.</p>
 
-            <a href="/order" className="primary-btn">
+            <a
+              href="/order"
+              className="primary-btn"
+              style={{
+                background: "linear-gradient(135deg,#d4af37,#f5df9b)",
+                color: "#100d06",
+              }}
+            >
               Get a Free Quote <ArrowRight size={18} />
             </a>
           </div>
@@ -495,16 +554,23 @@ export default function Home() {
       </section>
 
       {/* CONTACT */}
-      <section className="section contact" id="contact">
+      <section
+        className="section contact"
+        id="contact"
+        style={{
+          background:
+            "linear-gradient(135deg,#0a080d,#17101d,#08070b)",
+        }}
+      >
         <div className="container contact-box">
           <div className="eyebrow centered">
-            <Sparkles size={15} /> LET'S CREATE SOMETHING
+            <Sparkles size={15} color="#d4af37" /> LET'S CREATE SOMETHING
           </div>
 
           <h2 className="section-title">
             HAVE A PROJECT
             <br />
-            <span className="gradient-text">IN MIND?</span>
+            <span style={{ color: "#e4bd55" }}>IN MIND?</span>
           </h2>
 
           <p className="section-subtitle">
@@ -514,6 +580,10 @@ export default function Home() {
           <a
             href="/order"
             className="primary-btn contact-btn"
+            style={{
+              background: "linear-gradient(135deg,#d4af37,#f5df9b)",
+              color: "#100d06",
+            }}
           >
             <MessageCircle size={19} />
             ORDER NOW
@@ -524,7 +594,7 @@ export default function Home() {
             Already placed an order?{" "}
             <a
               href="/track"
-              style={{ color: "#c084fc" }}
+              style={{ color: "#e4bd55" }}
             >
               Track Your Order
             </a>
@@ -533,13 +603,28 @@ export default function Home() {
       </section>
 
       {/* FOOTER */}
-      <footer className="footer">
+      <footer
+        className="footer"
+        style={{
+          background: "#050408",
+          borderTop: "1px solid rgba(212,175,55,0.35)",
+        }}
+      >
         <div className="container footer-inner">
           <a href="#" className="brand">
-            <span className="brand-icon">SV</span>
-            <span>
+            <span
+              className="brand-icon"
+              style={{
+                border: "1px solid #d4af37",
+                color: "#f3d98b",
+              }}
+            >
+              SV
+            </span>
+
+            <span style={{ color: "#f3d98b" }}>
               SHAURYA
-              <small>VISUALS</small>
+              <small style={{ color: "#d4af37" }}>VISUALS</small>
             </span>
           </a>
 
