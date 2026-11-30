@@ -11,6 +11,8 @@ import {
   Instagram,
   Play,
   Sparkles,
+  Crown,
+  CheckCircle2,
 } from "lucide-react";
 
 type PriceData = {
@@ -70,6 +72,12 @@ const serviceDetails: Record<
 };
 
 const instagramUrl = "https://www.instagram.com/";
+
+const gold = "#D4AF37";
+const champagne = "#F3DFA5";
+const purple = "#A855F7";
+const royalBlack = "#08070B";
+const cardBackground = "#151119";
 
 export default function ServiceDetailPage() {
   const params = useParams();
@@ -151,11 +159,41 @@ export default function ServiceDetailPage() {
       }. Please share more details.`
     );
 
-  const inputCard = {
-    background: "#15121d",
-    border: "1px solid #39264d",
-    borderRadius: "15px",
-    padding: "20px",
+  const cardStyle = {
+    background: `linear-gradient(145deg,${cardBackground},#0d0b10)`,
+    border: "1px solid rgba(212,175,55,0.35)",
+    borderRadius: 17,
+    padding: 22,
+    boxShadow: "0 8px 28px rgba(0,0,0,0.3)",
+  };
+
+  const primaryButton = {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+    background: "linear-gradient(135deg,#D4AF37,#F3DFA5)",
+    color: "#100d06",
+    padding: "13px 22px",
+    borderRadius: 9,
+    textDecoration: "none",
+    fontWeight: "bold" as const,
+    border: "1px solid #F3DFA5",
+    boxShadow: "0 4px 18px rgba(212,175,55,0.2)",
+  };
+
+  const secondaryButton = {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+    border: "1px solid #A855F7",
+    color: "#E9C8FF",
+    padding: "13px 22px",
+    borderRadius: 9,
+    textDecoration: "none",
+    fontWeight: "bold" as const,
+    background: "rgba(168,85,247,0.07)",
   };
 
   if (!service) {
@@ -163,7 +201,7 @@ export default function ServiceDetailPage() {
       <main
         style={{
           minHeight: "100vh",
-          background: "#08080d",
+          background: royalBlack,
           color: "white",
           display: "grid",
           placeItems: "center",
@@ -171,13 +209,14 @@ export default function ServiceDetailPage() {
           textAlign: "center",
         }}
       >
-        <div>
-          <h1>Service Not Found</h1>
+        <div style={cardStyle}>
+          <Crown size={40} color={gold} />
+          <h1 style={{ color: champagne }}>Service Not Found</h1>
           <p style={{ color: "#aaa" }}>
             यह Service उपलब्ध नहीं है।
           </p>
-          <Link href="/" style={{ color: "#c084fc" }}>
-            Go to Home
+          <Link href="/" style={primaryButton}>
+            Go to Home <ArrowRight size={17} />
           </Link>
         </div>
       </main>
@@ -189,18 +228,23 @@ export default function ServiceDetailPage() {
       <main
         style={{
           minHeight: "100vh",
-          background: "#08080d",
-          color: "white",
+          background: royalBlack,
+          color: champagne,
           display: "grid",
           placeItems: "center",
+          textAlign: "center",
         }}
       >
-        Loading Service...
+        <div>
+          <Crown size={40} color={gold} />
+          <p style={{ letterSpacing: 2, marginTop: 15 }}>
+            LOADING YOUR EXPERIENCE...
+          </p>
+        </div>
       </main>
     );
   }
 
-  // Automatic discount calculation
   const discountValue = Number(price?.discount_percent ?? 70);
 
   const discount =
@@ -234,9 +278,10 @@ export default function ServiceDetailPage() {
     <main
       style={{
         minHeight: "100vh",
-        background: "#08080d",
-        color: "white",
+        background: royalBlack,
+        color: "#F8F5ED",
         padding: "25px 16px 60px",
+        overflow: "hidden",
       }}
     >
       <div style={{ maxWidth: 1100, margin: "auto" }}>
@@ -245,16 +290,23 @@ export default function ServiceDetailPage() {
         <section
           style={{
             textAlign: "center",
-            padding: "65px 15px 45px",
+            padding: "65px 15px 55px",
+            background:
+              "radial-gradient(ellipse at top,rgba(168,85,247,0.14),transparent 65%)",
+            borderBottom: "1px solid rgba(212,175,55,0.2)",
           }}
         >
-          <Sparkles color="#c084fc" size={30} />
+          <Crown
+            color={gold}
+            size={37}
+            style={{ marginBottom: 12 }}
+          />
 
           <p
             style={{
-              color: "#c084fc",
-              letterSpacing: 3,
-              fontSize: 13,
+              color: gold,
+              letterSpacing: 5,
+              fontSize: 12,
               fontWeight: "bold",
             }}
           >
@@ -263,22 +315,36 @@ export default function ServiceDetailPage() {
 
           <h1
             style={{
-              fontSize: "clamp(30px, 6vw, 52px)",
-              margin: "15px 0",
-              background: "linear-gradient(90deg,#c084fc,#e879f9)",
+              fontSize: "clamp(30px,6vw,54px)",
+              margin: "18px 0",
+              background:
+                "linear-gradient(90deg,#F3DFA5,#D4AF37,#A855F7)",
               WebkitBackgroundClip: "text",
-              color: "transparent",
+              WebkitTextFillColor: "transparent",
+              fontWeight: 900,
+              lineHeight: 1.2,
             }}
           >
             {service.title}
           </h1>
 
+          <div
+            style={{
+              width: 90,
+              height: 3,
+              background: `linear-gradient(90deg,${gold},${purple})`,
+              margin: "auto",
+              borderRadius: 10,
+            }}
+          />
+
           <p
             style={{
-              color: "#aaa",
+              color: "#BDB5C5",
               maxWidth: 650,
-              margin: "auto",
-              lineHeight: 1.8,
+              margin: "22px auto 0",
+              lineHeight: 1.9,
+              fontSize: 16,
             }}
           >
             {service.description}
@@ -287,23 +353,13 @@ export default function ServiceDetailPage() {
           <div
             style={{
               display: "flex",
-              gap: 12,
+              gap: 13,
               justifyContent: "center",
               flexWrap: "wrap",
-              marginTop: 25,
+              marginTop: 30,
             }}
           >
-            <Link
-              href="/order"
-              style={{
-                background: "linear-gradient(90deg,#9333ea,#c026d3)",
-                color: "white",
-                padding: "13px 22px",
-                borderRadius: 9,
-                textDecoration: "none",
-                fontWeight: "bold",
-              }}
-            >
+            <Link href="/order" style={primaryButton}>
               Place Your Order <ArrowRight size={17} />
             </Link>
 
@@ -312,11 +368,9 @@ export default function ServiceDetailPage() {
               target="_blank"
               rel="noreferrer"
               style={{
-                border: "1px solid #25D366",
+                ...secondaryButton,
+                borderColor: "#25D366",
                 color: "#25D366",
-                padding: "13px 22px",
-                borderRadius: 9,
-                textDecoration: "none",
               }}
             >
               <MessageCircle size={17} /> WhatsApp
@@ -325,26 +379,28 @@ export default function ServiceDetailPage() {
         </section>
 
         {/* PRICE LIST */}
-        <section style={{ marginTop: 25 }}>
-          <h2
-            style={{
-              textAlign: "center",
-              fontSize: 29,
-              marginBottom: 10,
-            }}
-          >
-            Our <span style={{ color: "#c084fc" }}>Price List</span>
-          </h2>
+        <section style={{ marginTop: 55 }}>
+          <div style={{ textAlign: "center", marginBottom: 30 }}>
+            <Sparkles
+              color={gold}
+              size={24}
+              style={{ marginBottom: 10 }}
+            />
 
-          <p
-            style={{
-              textAlign: "center",
-              color: "#999",
-              marginBottom: 25,
-            }}
-          >
-            Choose a package that suits your project.
-          </p>
+            <h2
+              style={{
+                fontSize: "clamp(26px,4vw,36px)",
+                margin: 0,
+              }}
+            >
+              Our{" "}
+              <span style={{ color: champagne }}>Price List</span>
+            </h2>
+
+            <p style={{ color: "#999", marginTop: 12 }}>
+              Choose a package that suits your project.
+            </p>
+          </div>
 
           {error && (
             <p
@@ -363,35 +419,38 @@ export default function ServiceDetailPage() {
               <div
                 style={{
                   textAlign: "center",
-                  marginBottom: 22,
+                  marginBottom: 28,
                 }}
               >
                 <span
                   style={{
-                    display: "inline-block",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 8,
                     background:
-                      "linear-gradient(90deg,#9333ea,#db2777)",
-                    color: "white",
-                    padding: "10px 22px",
+                      "linear-gradient(135deg,#D4AF37,#F3DFA5)",
+                    color: "#100d06",
+                    padding: "11px 23px",
                     borderRadius: 30,
-                    fontSize: 15,
+                    fontSize: 14,
                     fontWeight: "bold",
-                    boxShadow: "0 0 20px #9333ea66",
+                    boxShadow: "0 0 24px rgba(212,175,55,0.22)",
                   }}
                 >
-                  🔥 MEGA SALE - {discount}% OFF
+                  <Sparkles size={17} />
+                  SPECIAL OFFER - {discount}% OFF
                 </span>
 
                 <p
                   style={{
-                    color: "#c084fc",
-                    fontSize: 12,
-                    letterSpacing: 2,
+                    color: purple,
+                    fontSize: 11,
+                    letterSpacing: 3,
                     fontWeight: "bold",
-                    marginTop: 12,
+                    marginTop: 13,
                   }}
                 >
-                  LIMITED TIME OFFER
+                  SHAURYA VISUALS SPECIAL PRICING
                 </p>
               </div>
 
@@ -399,8 +458,8 @@ export default function ServiceDetailPage() {
                 style={{
                   display: "grid",
                   gridTemplateColumns:
-                    "repeat(auto-fit,minmax(170px,1fr))",
-                  gap: 15,
+                    "repeat(auto-fit,minmax(185px,1fr))",
+                  gap: 17,
                 }}
               >
                 {packages.map(({ label, amount }) => {
@@ -413,41 +472,42 @@ export default function ServiceDetailPage() {
                     numericPrice > 0;
 
                   const originalPrice = validPrice
-                    ? Math.round(numericPrice / (1 - discount / 100))
+                    ? Math.round(
+                        numericPrice / (1 - discount / 100)
+                      )
                     : 0;
 
                   return (
                     <div
                       key={label}
                       style={{
-                        ...inputCard,
+                        ...cardStyle,
                         position: "relative",
                         textAlign: "center",
-                        border: "1px solid #9333ea",
                         overflow: "hidden",
-                        boxShadow: "0 5px 25px #9333ea18",
+                        transition: "transform 0.2s ease",
                       }}
                     >
                       <div
                         style={{
-                          display: "inline-block",
-                          background:
-                            "linear-gradient(90deg,#9333ea,#db2777)",
-                          color: "white",
-                          padding: "7px 13px",
-                          borderRadius: 20,
-                          fontSize: 12,
-                          fontWeight: "bold",
-                          marginBottom: 12,
+                          width: 42,
+                          height: 42,
+                          borderRadius: "50%",
+                          display: "grid",
+                          placeItems: "center",
+                          margin: "0 auto 14px",
+                          background: "rgba(212,175,55,0.1)",
+                          border: "1px solid rgba(212,175,55,0.45)",
                         }}
                       >
-                        🔥 {discount}% OFF
+                        <Crown size={21} color={gold} />
                       </div>
 
                       <p
                         style={{
-                          color: "#aaa",
-                          fontSize: 14,
+                          color: champagne,
+                          fontSize: 15,
+                          fontWeight: "bold",
                           minHeight: 22,
                         }}
                       >
@@ -456,22 +516,25 @@ export default function ServiceDetailPage() {
 
                       {validPrice ? (
                         <>
-                          <p
-                            style={{
-                              color: "#888",
-                              textDecoration: "line-through",
-                              fontSize: 17,
-                              margin: "8px 0",
-                            }}
-                          >
-                            {formatINR(originalPrice)}
-                          </p>
+                          {discount > 0 && (
+                            <p
+                              style={{
+                                color: "#89818D",
+                                textDecoration: "line-through",
+                                fontSize: 16,
+                                margin: "12px 0 5px",
+                              }}
+                            >
+                              {formatINR(originalPrice)}
+                            </p>
+                          )}
 
                           <h2
                             style={{
-                              color: "#e879f9",
-                              fontSize: 30,
-                              margin: "5px 0",
+                              color: "#F3DFA5",
+                              fontSize: 31,
+                              margin: "7px 0",
+                              fontWeight: 900,
                             }}
                           >
                             {amount}
@@ -480,42 +543,41 @@ export default function ServiceDetailPage() {
                       ) : (
                         <h2
                           style={{
-                            color: "#e879f9",
-                            fontSize: 24,
+                            color: champagne,
+                            fontSize: 23,
                           }}
                         >
                           Contact Us
                         </h2>
                       )}
 
-                      <p
+                      <div
                         style={{
-                          color: "#c084fc",
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          gap: 6,
+                          color: "#BFA6D7",
                           fontSize: 11,
-                          fontWeight: "bold",
-                          letterSpacing: 1,
                           marginTop: 12,
                         }}
                       >
-                        LIMITED TIME OFFER
-                      </p>
+                        <CheckCircle2 size={14} color={gold} />
+                        SHAURYA VISUALS PACKAGE
+                      </div>
 
                       <Link
                         href="/order"
                         style={{
-                          display: "inline-block",
-                          marginTop: 12,
-                          background:
-                            "linear-gradient(90deg,#9333ea,#c026d3)",
-                          color: "white",
-                          padding: "9px 16px",
-                          borderRadius: 8,
-                          textDecoration: "none",
+                          ...primaryButton,
+                          width: "100%",
+                          boxSizing: "border-box",
+                          marginTop: 20,
+                          padding: "11px 12px",
                           fontSize: 13,
-                          fontWeight: "bold",
                         }}
                       >
-                        Order Now <ArrowRight size={14} />
+                        Order Now <ArrowRight size={15} />
                       </Link>
                     </div>
                   );
@@ -525,38 +587,49 @@ export default function ServiceDetailPage() {
           ) : (
             <div
               style={{
-                ...inputCard,
+                ...cardStyle,
                 textAlign: "center",
                 color: "#aaa",
               }}
             >
-              Price information is currently unavailable.
-              Please contact us for a quotation.
+              <Crown color={gold} size={30} />
+              <p>
+                Price information is currently unavailable.
+                Please contact us for a quotation.
+              </p>
+
+              <a href={whatsappLink} style={primaryButton}>
+                Contact Us <ArrowRight size={16} />
+              </a>
             </div>
           )}
         </section>
 
         {/* VIDEO GALLERY */}
-        <section style={{ marginTop: 65 }}>
-          <h2
-            style={{
-              textAlign: "center",
-              fontSize: 29,
-              marginBottom: 10,
-            }}
-          >
-            Our <span style={{ color: "#c084fc" }}>Creative Work</span>
-          </h2>
+        <section style={{ marginTop: 75 }}>
+          <div style={{ textAlign: "center", marginBottom: 30 }}>
+            <Play
+              color={gold}
+              size={26}
+              style={{ marginBottom: 10 }}
+            />
 
-          <p
-            style={{
-              textAlign: "center",
-              color: "#999",
-              marginBottom: 25,
-            }}
-          >
-            Watch videos edited under {service.title}.
-          </p>
+            <h2
+              style={{
+                fontSize: "clamp(26px,4vw,36px)",
+                margin: 0,
+              }}
+            >
+              Our{" "}
+              <span style={{ color: champagne }}>
+                Creative Work
+              </span>
+            </h2>
+
+            <p style={{ color: "#999", marginTop: 12 }}>
+              Watch videos edited under {service.title}.
+            </p>
+          </div>
 
           {projects.length > 0 ? (
             <div
@@ -571,7 +644,8 @@ export default function ServiceDetailPage() {
                 <article
                   key={project.id}
                   style={{
-                    ...inputCard,
+                    ...cardStyle,
+                    padding: 13,
                     overflow: "hidden",
                   }}
                 >
@@ -585,17 +659,26 @@ export default function ServiceDetailPage() {
                       maxHeight: 350,
                       borderRadius: 10,
                       background: "#000",
+                      display: "block",
                     }}
                   />
 
-                  <h3>{project.title}</h3>
+                  <h3
+                    style={{
+                      color: champagne,
+                      margin: "15px 5px 8px",
+                    }}
+                  >
+                    {project.title}
+                  </h3>
 
                   {project.description && (
                     <p
                       style={{
                         color: "#aaa",
                         fontSize: 14,
-                        lineHeight: 1.6,
+                        lineHeight: 1.7,
+                        margin: "0 5px 8px",
                       }}
                     >
                       {project.description}
@@ -607,12 +690,16 @@ export default function ServiceDetailPage() {
           ) : (
             <div
               style={{
-                ...inputCard,
+                ...cardStyle,
                 textAlign: "center",
                 color: "#aaa",
               }}
             >
-              <Play size={30} color="#c084fc" />
+              <Play
+                size={35}
+                color={gold}
+                style={{ margin: "auto" }}
+              />
               <p>
                 Videos for this service will appear here soon.
               </p>
@@ -623,15 +710,41 @@ export default function ServiceDetailPage() {
         {/* CONTACT */}
         <section
           style={{
-            ...inputCard,
+            ...cardStyle,
             textAlign: "center",
-            marginTop: 65,
-            padding: "35px 20px",
+            marginTop: 75,
+            padding: "45px 20px",
+            background:
+              "radial-gradient(ellipse at top,rgba(168,85,247,0.15),transparent 75%),linear-gradient(145deg,#17121b,#0d0b10)",
           }}
         >
-          <h2>Ready to Start Your Project?</h2>
+          <Crown
+            color={gold}
+            size={35}
+            style={{ marginBottom: 12 }}
+          />
 
-          <p style={{ color: "#aaa" }}>
+          <p
+            style={{
+              color: gold,
+              letterSpacing: 3,
+              fontSize: 12,
+              fontWeight: "bold",
+            }}
+          >
+            SHAURYA VISUALS
+          </p>
+
+          <h2
+            style={{
+              fontSize: "clamp(25px,4vw,36px)",
+              color: champagne,
+            }}
+          >
+            Ready to Start Your Project?
+          </h2>
+
+          <p style={{ color: "#aaa", lineHeight: 1.8 }}>
             Contact SHAURYA VISUALS and let's create something amazing.
           </p>
 
@@ -641,7 +754,7 @@ export default function ServiceDetailPage() {
               justifyContent: "center",
               flexWrap: "wrap",
               gap: 12,
-              marginTop: 22,
+              marginTop: 25,
             }}
           >
             <a
@@ -649,8 +762,11 @@ export default function ServiceDetailPage() {
               target="_blank"
               rel="noreferrer"
               style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
                 background: "#25D366",
-                color: "#08080d",
+                color: "#07120a",
                 padding: "13px 20px",
                 borderRadius: 9,
                 textDecoration: "none",
@@ -664,44 +780,49 @@ export default function ServiceDetailPage() {
               href={instagramUrl}
               target="_blank"
               rel="noreferrer"
-              style={{
-                background:
-                  "linear-gradient(90deg,#9333ea,#db2777)",
-                color: "white",
-                padding: "13px 20px",
-                borderRadius: 9,
-                textDecoration: "none",
-                fontWeight: "bold",
-              }}
+              style={secondaryButton}
             >
               <Instagram size={18} /> Instagram
             </a>
 
-            <Link
-              href="/order"
-              style={{
-                border: "1px solid #a855f7",
-                color: "#d8b4fe",
-                padding: "13px 20px",
-                borderRadius: 9,
-                textDecoration: "none",
-              }}
-            >
-              Place Your Order
+            <Link href="/order" style={primaryButton}>
+              Place Your Order <ArrowRight size={17} />
             </Link>
           </div>
         </section>
 
-        <p
+        {/* FOOTER */}
+        <footer
           style={{
             textAlign: "center",
-            color: "#666",
-            marginTop: 35,
-            fontSize: 13,
+            borderTop: "1px solid rgba(212,175,55,0.25)",
+            marginTop: 55,
+            paddingTop: 25,
           }}
         >
-          © {new Date().getFullYear()} SHAURYA VISUALS. All rights reserved.
-        </p>
+          <Crown color={gold} size={24} />
+
+          <p
+            style={{
+              color: champagne,
+              letterSpacing: 3,
+              fontWeight: "bold",
+              margin: "10px 0",
+            }}
+          >
+            SHAURYA VISUALS
+          </p>
+
+          <p
+            style={{
+              color: "#777",
+              fontSize: 13,
+            }}
+          >
+            © {new Date().getFullYear()} SHAURYA VISUALS.
+            All rights reserved.
+          </p>
+        </footer>
       </div>
     </main>
   );
