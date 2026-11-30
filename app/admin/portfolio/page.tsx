@@ -4,6 +4,16 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
+import {
+  ArrowLeft,
+  Crown,
+  Upload,
+  Video,
+  Trash2,
+  ShieldCheck,
+  FolderOpen,
+  Film,
+} from "lucide-react";
 
 type Project = {
   id: string;
@@ -223,24 +233,44 @@ export default function PortfolioAdminPage() {
 
   const inputStyle = {
     width: "100%",
-    padding: "13px",
-    borderRadius: "9px",
-    border: "1px solid #443653",
-    background: "#17151e",
-    color: "white",
+    padding: "14px",
+    borderRadius: "11px",
+    border: "1px solid #594a2c",
+    background: "#111113",
+    color: "#f8f4e9",
     boxSizing: "border-box" as const,
-    marginTop: "7px",
+    marginTop: "8px",
+    fontSize: "14px",
+    outline: "none",
+  };
+
+  const labelStyle = {
+    display: "block",
+    color: "#e5d6ae",
+    fontWeight: "600",
+    fontSize: "14px",
+  };
+
+  const cardStyle = {
+    background: "linear-gradient(145deg,#211d16,#111113)",
+    border: "1px solid rgba(212,175,55,0.3)",
+    borderRadius: "17px",
+    padding: "17px",
+    overflow: "hidden" as const,
   };
 
   if (loading) {
     return (
-      <main style={{
-        minHeight: "100vh",
-        background: "#08080d",
-        color: "white",
-        display: "grid",
-        placeItems: "center",
-      }}>
+      <main
+        style={{
+          minHeight: "100vh",
+          background: "#08090d",
+          color: "#f3dfa5",
+          display: "grid",
+          placeItems: "center",
+          fontSize: "16px",
+        }}
+      >
         Loading Portfolio Dashboard...
       </main>
     );
@@ -248,19 +278,33 @@ export default function PortfolioAdminPage() {
 
   if (!authorized) {
     return (
-      <main style={{
-        minHeight: "100vh",
-        background: "#08080d",
-        color: "white",
-        display: "grid",
-        placeItems: "center",
-        padding: 20,
-        textAlign: "center",
-      }}>
-        <div>
-          <h1>🔒 Access Denied</h1>
-          <p>{message}</p>
-          <Link href="/login" style={{ color: "#c084fc" }}>
+      <main
+        style={{
+          minHeight: "100vh",
+          background: "#08090d",
+          color: "#f8f4e9",
+          display: "grid",
+          placeItems: "center",
+          padding: "20px",
+          textAlign: "center",
+        }}
+      >
+        <div style={cardStyle}>
+          <ShieldCheck
+            size={45}
+            color="#d4af37"
+            style={{ margin: "0 auto" }}
+          />
+          <h1 style={{ color: "#f3dfa5" }}>Access Denied</h1>
+          <p style={{ color: "#aaa39a" }}>{message}</p>
+          <Link
+            href="/login"
+            style={{
+              color: "#e5c76b",
+              textDecoration: "none",
+              fontWeight: "bold",
+            }}
+          >
             Admin Login
           </Link>
         </div>
@@ -269,41 +313,98 @@ export default function PortfolioAdminPage() {
   }
 
   return (
-    <main style={{
-      minHeight: "100vh",
-      background: "#08080d",
-      color: "white",
-      padding: "25px 16px",
-    }}>
-      <div style={{ maxWidth: "1000px", margin: "auto" }}>
-        <Link href="/admin" style={{
-          color: "#c084fc",
-          textDecoration: "none",
-        }}>
-          ← Back to Admin Dashboard
+    <main
+      style={{
+        minHeight: "100vh",
+        background:
+          "radial-gradient(ellipse at top,#292016 0%,#100e0c 38%,#08090d 100%)",
+        color: "#f8f4e9",
+        padding: "28px 16px 60px",
+      }}
+    >
+      <div style={{ maxWidth: "1050px", margin: "auto" }}>
+        <Link
+          href="/admin"
+          style={{
+            color: "#e5c76b",
+            textDecoration: "none",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "8px",
+            fontSize: "14px",
+            fontWeight: "600",
+          }}
+        >
+          <ArrowLeft size={17} />
+          Back to Admin Dashboard
         </Link>
 
-        <h1 style={{ fontSize: "32px", marginTop: "25px" }}>
-          Portfolio Management
-        </h1>
+        <div style={{ marginTop: "30px", marginBottom: "25px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "13px",
+              flexWrap: "wrap",
+            }}
+          >
+            <div
+              style={{
+                width: "54px",
+                height: "54px",
+                borderRadius: "15px",
+                display: "grid",
+                placeItems: "center",
+                background: "linear-gradient(145deg,#f3dfa5,#b58a24)",
+              }}
+            >
+              <Crown size={29} color="#17120a" />
+            </div>
 
-        <p style={{ color: "#aaa" }}>
-          अपनी छह Services के लिए MP4 Videos Upload और Manage करें।
-        </p>
+            <div>
+              <h1
+                style={{
+                  fontSize: "clamp(25px,5vw,34px)",
+                  margin: 0,
+                  color: "#f3dfa5",
+                }}
+              >
+                Portfolio Management
+              </h1>
+              <p style={{ color: "#aaa39a", margin: "7px 0 0" }}>
+                SHAURYA VISUALS • Creative Studio
+              </p>
+            </div>
+          </div>
+
+          <p style={{ color: "#c3b9a5", marginTop: "18px" }}>
+            अपनी छह Services के लिए MP4 Videos Upload और Manage करें।
+          </p>
+        </div>
 
         <form
           onSubmit={uploadProject}
           style={{
-            background: "#12121a",
-            border: "1px solid #39264d",
-            borderRadius: "16px",
-            padding: "22px",
-            marginTop: "25px",
+            ...cardStyle,
+            padding: "23px",
+            boxShadow: "0 15px 45px rgba(0,0,0,0.25)",
           }}
         >
-          <h2 style={{ marginTop: 0 }}>Upload New Video</h2>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "11px",
+              marginBottom: "23px",
+            }}
+          >
+            <Upload size={23} color="#d4af37" />
+            <h2 style={{ color: "#f3dfa5", margin: 0 }}>
+              Upload New Video
+            </h2>
+          </div>
 
-          <label>
+          <label style={labelStyle}>
             Video Title *
             <input
               style={inputStyle}
@@ -315,9 +416,9 @@ export default function PortfolioAdminPage() {
             />
           </label>
 
-          <br /><br />
+          <div style={{ height: "20px" }} />
 
-          <label>
+          <label style={labelStyle}>
             Service Category *
             <select
               style={inputStyle}
@@ -326,19 +427,23 @@ export default function PortfolioAdminPage() {
               required
             >
               {categories.map((item) => (
-                <option key={item.value} value={item.value}>
+                <option
+                  key={item.value}
+                  value={item.value}
+                  style={{ background: "#111113", color: "white" }}
+                >
                   {item.label}
                 </option>
               ))}
             </select>
           </label>
 
-          <br /><br />
+          <div style={{ height: "20px" }} />
 
-          <label>
+          <label style={labelStyle}>
             Video Description
             <textarea
-              style={{ ...inputStyle, minHeight: "90px" }}
+              style={{ ...inputStyle, minHeight: "100px", resize: "vertical" }}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Write about this video..."
@@ -346,9 +451,9 @@ export default function PortfolioAdminPage() {
             />
           </label>
 
-          <br /><br />
+          <div style={{ height: "20px" }} />
 
-          <label>
+          <label style={labelStyle}>
             Select MP4 Video *
             <input
               id="portfolio-file"
@@ -360,65 +465,135 @@ export default function PortfolioAdminPage() {
             />
           </label>
 
-          <p style={{ color: "#999", fontSize: "12px" }}>
-            केवल MP4 Format | Maximum Size: 50 MB
+          <p
+            style={{
+              color: "#a9a093",
+              fontSize: "12px",
+              marginTop: "10px",
+            }}
+          >
+            MP4 Format Only • Maximum Size: 50 MB
           </p>
+
+          {file && (
+            <p style={{ color: "#e5c76b", fontSize: "13px" }}>
+              Selected: {file.name}
+            </p>
+          )}
 
           <button
             type="submit"
             disabled={uploading}
             style={{
               width: "100%",
-              padding: "15px",
-              border: "none",
-              borderRadius: "10px",
-              background: "linear-gradient(90deg,#9333ea,#c026d3)",
-              color: "white",
-              fontWeight: "bold",
-              fontSize: "16px",
+              padding: "16px",
+              marginTop: "12px",
+              border: "1px solid #f3dfa5",
+              borderRadius: "12px",
+              background: uploading
+                ? "#8c763c"
+                : "linear-gradient(100deg,#b58a24,#f3dfa5,#c49b35)",
+              color: "#17120a",
+              fontWeight: "900",
+              fontSize: "15px",
+              letterSpacing: "0.7px",
               cursor: uploading ? "wait" : "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "10px",
             }}
           >
-            {uploading ? "Uploading..." : "UPLOAD MP4 VIDEO"}
+            <Upload size={19} />
+            {uploading ? "UPLOADING..." : "UPLOAD MP4 VIDEO"}
           </button>
 
           {message && (
-            <p style={{
-              color: message.includes("Error") ? "#f87171" : "#d8b4fe",
-              marginTop: "18px",
-              overflowWrap: "anywhere",
-            }}>
+            <p
+              style={{
+                color:
+                  message.includes("Error") ||
+                  message.includes("नहीं") ||
+                  message.includes("कृपया")
+                    ? "#ff9b9b"
+                    : "#e5c76b",
+                marginTop: "18px",
+                overflowWrap: "anywhere",
+                fontSize: "14px",
+              }}
+            >
               {message}
             </p>
           )}
         </form>
 
-        <h2 style={{ marginTop: "40px" }}>
-          Uploaded Projects ({projects.length})
-        </h2>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "12px",
+            marginTop: "42px",
+            marginBottom: "18px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+            }}
+          >
+            <FolderOpen size={23} color="#d4af37" />
+            <h2 style={{ color: "#f3dfa5", margin: 0 }}>
+              Uploaded Projects
+            </h2>
+          </div>
+
+          <span
+            style={{
+              color: "#e5c76b",
+              border: "1px solid rgba(212,175,55,0.4)",
+              background: "rgba(212,175,55,0.08)",
+              borderRadius: "30px",
+              padding: "7px 14px",
+              fontSize: "13px",
+              fontWeight: "bold",
+            }}
+          >
+            {projects.length} Projects
+          </span>
+        </div>
 
         {projects.length === 0 ? (
-          <p style={{ color: "#aaa" }}>
-            अभी कोई Video Upload नहीं हुआ है।
-          </p>
+          <div
+            style={{
+              ...cardStyle,
+              textAlign: "center",
+              padding: "40px 20px",
+            }}
+          >
+            <Film
+              size={42}
+              color="#b58a24"
+              style={{ margin: "0 auto 12px" }}
+            />
+            <p style={{ color: "#aaa39a" }}>
+              अभी कोई Video Upload नहीं हुआ है।
+            </p>
+          </div>
         ) : (
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))",
-            gap: "18px",
-            marginTop: "20px",
-          }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))",
+              gap: "18px",
+              marginTop: "20px",
+            }}
+          >
             {projects.map((project) => (
-              <article
-                key={project.id}
-                style={{
-                  background: "#15121d",
-                  border: "1px solid #39264d",
-                  borderRadius: "14px",
-                  padding: "14px",
-                  overflow: "hidden",
-                }}
-              >
+              <article key={project.id} style={cardStyle}>
                 {project.media_type === "video" ? (
                   <video
                     src={project.media_url}
@@ -427,8 +602,8 @@ export default function PortfolioAdminPage() {
                     preload="metadata"
                     style={{
                       width: "100%",
-                      maxHeight: "220px",
-                      borderRadius: "9px",
+                      maxHeight: "230px",
+                      borderRadius: "10px",
                       background: "#000",
                     }}
                   />
@@ -440,31 +615,64 @@ export default function PortfolioAdminPage() {
                       width: "100%",
                       height: "180px",
                       objectFit: "cover",
-                      borderRadius: "9px",
+                      borderRadius: "10px",
                     }}
                   />
                 )}
 
-                <h3>{project.title}</h3>
+                <h3
+                  style={{
+                    color: "#f3dfa5",
+                    fontSize: "18px",
+                    margin: "15px 0 8px",
+                  }}
+                >
+                  {project.title}
+                </h3>
 
-                <p style={{ color: "#c084fc" }}>
+                <p
+                  style={{
+                    color: "#d4af37",
+                    fontSize: "13px",
+                    fontWeight: "600",
+                  }}
+                >
                   {categories.find(
                     (item) => item.value === project.category
                   )?.label || project.category}
                 </p>
 
-                <p style={{ color: "#aaa", fontSize: "14px" }}>
-                  {project.description}
-                </p>
+                {project.description && (
+                  <p
+                    style={{
+                      color: "#aaa39a",
+                      fontSize: "14px",
+                      lineHeight: "1.6",
+                    }}
+                  >
+                    {project.description}
+                  </p>
+                )}
 
                 <button
                   onClick={() => deleteProject(project)}
                   style={{
-                    ...inputStyle,
-                    color: "#f87171",
+                    width: "100%",
+                    padding: "12px",
+                    marginTop: "12px",
+                    border: "1px solid rgba(248,113,113,0.4)",
+                    borderRadius: "10px",
+                    background: "rgba(127,29,29,0.15)",
+                    color: "#ff9999",
+                    fontWeight: "700",
                     cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
                   }}
                 >
+                  <Trash2 size={17} />
                   Delete Project
                 </button>
               </article>
@@ -475,4 +683,3 @@ export default function PortfolioAdminPage() {
     </main>
   );
 }
-
