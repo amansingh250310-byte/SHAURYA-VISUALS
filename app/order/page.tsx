@@ -2,12 +2,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
 import { supabase } from "../../lib/supabase";
+import { Copy, CheckCircle2, Crown, ShieldCheck } from "lucide-react";
 
 export default function OrderPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [copied, setCopied] = useState(false);
+
   const [trackingDetails, setTrackingDetails] = useState<{
     id: string;
     token: string;
@@ -34,6 +36,7 @@ export default function OrderPage() {
     setLoading(true);
     setMessage("");
     setTrackingDetails(null);
+    setCopied(false);
 
     const orderId = crypto.randomUUID();
     const trackingToken = crypto.randomUUID();
@@ -65,7 +68,7 @@ export default function OrderPage() {
       token: trackingToken,
     });
 
-    setMessage("🎉 आपका Order सफलतापूर्वक Submit हो गया!");
+    setMessage("आपका Order सफलतापूर्वक Submit हो गया!");
 
     setForm({
       customer_name: "",
@@ -80,53 +83,128 @@ export default function OrderPage() {
 
   const inputStyle = {
     width: "100%",
-    padding: "13px",
+    padding: "14px 15px",
     borderRadius: "10px",
-    border: "1px solid #444",
-    background: "#151515",
-    color: "white",
+    border: "1px solid #514329",
+    background: "#111116",
+    color: "#F3DFA5",
     fontSize: "15px",
-    marginTop: "7px",
+    marginTop: "8px",
     boxSizing: "border-box" as const,
+    outline: "none",
   };
 
+  const labelStyle = {
+    display: "block",
+    color: "#E8D5A0",
+    fontSize: "14px",
+    fontWeight: 600 as const,
+    marginBottom: "18px",
+  };
+
+  async function copyTrackingDetails() {
+    if (!trackingDetails) return;
+
+    const details =
+      `Order ID: ${trackingDetails.id}\n` +
+      `Tracking Code: ${trackingDetails.token}`;
+
+    try {
+      await navigator.clipboard.writeText(details);
+      setCopied(true);
+      setMessage("Tracking Details successfully copied!");
+    } catch {
+      setMessage("Copy नहीं हुआ। Codes manually save करें।");
+    }
+  }
+
   return (
-    <main style={{
-      minHeight: "100vh",
-      background: "#08080d",
-      color: "white",
-      padding: "35px 16px",
-    }}>
-      <div style={{ maxWidth: "650px", margin: "auto" }}>
-        <Link href="/" style={{
-          color: "#c084fc",
-          textDecoration: "none",
-        }}>
-          ← Back to Home
-        </Link>
+    <main
+      style={{
+        minHeight: "100vh",
+        background:
+          "radial-gradient(ellipse at top, #29200F 0%, #100F12 38%, #08090D 75%)",
+        color: "#F5F0E5",
+        padding: "45px 16px",
+      }}
+    >
+      <div style={{ maxWidth: "680px", margin: "auto" }}>
 
-        <h1 style={{
-          fontSize: "36px",
-          marginTop: "30px",
-          marginBottom: "8px",
-        }}>
-          Place Your Order
-        </h1>
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: "32px" }}>
+          <div
+            style={{
+              width: "65px",
+              height: "65px",
+              borderRadius: "50%",
+              margin: "0 auto 15px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "linear-gradient(145deg,#F3DFA5,#B8860B)",
+              boxShadow: "0 0 30px #D4AF3740",
+            }}
+          >
+            <Crown size={31} color="#17120A" />
+          </div>
 
-        <p style={{ color: "#aaa", marginBottom: "28px" }}>
-          Tell us about your project. Let's create something amazing!
-        </p>
+          <p
+            style={{
+              color: "#D4AF37",
+              letterSpacing: "4px",
+              fontSize: "12px",
+              fontWeight: "bold",
+            }}
+          >
+            SHAURYA VISUALS
+          </p>
 
+          <h1
+            style={{
+              fontSize: "clamp(30px,6vw,42px)",
+              fontWeight: 800,
+              margin: "12px 0 10px",
+              background: "linear-gradient(90deg,#FFF1B8,#D4AF37,#FFF1B8)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+            }}
+          >
+            Place Your Order
+          </h1>
+
+          <p style={{ color: "#B5AA96", fontSize: "14px", lineHeight: 1.7 }}>
+            Tell us about your project. Let's create something amazing!
+          </p>
+        </div>
+
+        {/* Order Form */}
         <form
           onSubmit={handleSubmit}
           style={{
-            background: "#111118",
-            border: "1px solid #292333",
-            borderRadius: "18px",
-            padding: "24px",
+            background:
+              "linear-gradient(145deg,rgba(32,29,24,0.98),rgba(14,14,18,0.98))",
+            border: "1px solid #715B2B",
+            borderRadius: "20px",
+            padding: "clamp(18px,5vw,30px)",
+            boxShadow: "0 15px 50px #00000070",
           }}
         >
-          <label>
+          <div
+            style={{
+              borderBottom: "1px solid #514329",
+              paddingBottom: "17px",
+              marginBottom: "24px",
+            }}
+          >
+            <h2 style={{ color: "#F3DFA5", fontSize: "20px", margin: 0 }}>
+              Project Information
+            </h2>
+            <p style={{ color: "#938978", fontSize: "12px", marginTop: "6px" }}>
+              Please fill in the details below.
+            </p>
+          </div>
+
+          <label style={labelStyle}>
             Full Name *
             <input
               style={inputStyle}
@@ -139,9 +217,7 @@ export default function OrderPage() {
             />
           </label>
 
-          <br /><br />
-
-          <label>
+          <label style={labelStyle}>
             Email Address *
             <input
               style={inputStyle}
@@ -154,9 +230,7 @@ export default function OrderPage() {
             />
           </label>
 
-          <br /><br />
-
-          <label>
+          <label style={labelStyle}>
             WhatsApp / Mobile Number *
             <input
               style={inputStyle}
@@ -170,9 +244,7 @@ export default function OrderPage() {
             />
           </label>
 
-          <br /><br />
-
-          <label>
+          <label style={labelStyle}>
             Select Service *
             <select
               style={inputStyle}
@@ -191,12 +263,15 @@ export default function OrderPage() {
             </select>
           </label>
 
-          <br /><br />
-
-          <label>
+          <label style={labelStyle}>
             Project Details *
             <textarea
-              style={{ ...inputStyle, minHeight: "120px", resize: "vertical" }}
+              style={{
+                ...inputStyle,
+                minHeight: "125px",
+                resize: "vertical",
+                fontFamily: "inherit",
+              }}
               name="details"
               value={form.details}
               onChange={updateField}
@@ -206,9 +281,7 @@ export default function OrderPage() {
             />
           </label>
 
-          <br /><br />
-
-          <label>
+          <label style={labelStyle}>
             Reference Video Link (Optional)
             <input
               style={inputStyle}
@@ -220,9 +293,7 @@ export default function OrderPage() {
             />
           </label>
 
-          <br /><br />
-
-          <label>
+          <label style={labelStyle}>
             Your Budget (Optional)
             <input
               style={inputStyle}
@@ -233,100 +304,163 @@ export default function OrderPage() {
             />
           </label>
 
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
             style={{
               width: "100%",
-              padding: "15px",
-              marginTop: "25px",
-              border: "none",
-              borderRadius: "10px",
-              background: "linear-gradient(90deg,#9333ea,#c026d3)",
-              color: "white",
-              fontSize: "16px",
-              fontWeight: "bold",
+              padding: "16px",
+              marginTop: "8px",
+              border: "1px solid #F3DFA5",
+              borderRadius: "11px",
+              background: loading
+                ? "#806A36"
+                : "linear-gradient(90deg,#B8860B,#F3DFA5,#D4AF37)",
+              color: "#17120A",
+              fontSize: "15px",
+              fontWeight: 800,
+              letterSpacing: "1px",
               cursor: loading ? "wait" : "pointer",
+              boxShadow: "0 5px 25px #D4AF3730",
             }}
           >
-            {loading ? "Submitting..." : "SUBMIT YOUR ORDER"}
+            {loading ? "SUBMITTING YOUR ORDER..." : "SUBMIT YOUR ORDER"}
           </button>
 
+          {/* Message */}
           {message && (
-            <p style={{
-              marginTop: "18px",
-              textAlign: "center",
-              color: "#d8b4fe",
-            }}>
+            <p
+              role="status"
+              style={{
+                marginTop: "20px",
+                textAlign: "center",
+                color: trackingDetails ? "#E8D5A0" : "#F0B7A8",
+                fontSize: "14px",
+              }}
+            >
               {message}
             </p>
           )}
 
+          {/* Tracking Details */}
           {trackingDetails && (
-            <div style={{
-              marginTop: "22px",
-              padding: "18px",
-              borderRadius: "12px",
-              border: "1px solid #9333ea",
-              background: "#1a1028",
-            }}>
-              <h2 style={{ color: "#d8b4fe", fontSize: "21px" }}>
-                Your Tracking Details
-              </h2>
+            <div
+              style={{
+                marginTop: "25px",
+                padding: "20px",
+                borderRadius: "15px",
+                border: "1px solid #D4AF37",
+                background:
+                  "linear-gradient(145deg,#29200F,#17140F)",
+                boxShadow: "0 5px 25px #D4AF3715",
+              }}
+            >
+              <div style={{ textAlign: "center", marginBottom: "20px" }}>
+                <CheckCircle2
+                  size={38}
+                  color="#D4AF37"
+                  style={{ margin: "0 auto 10px" }}
+                />
+                <h2 style={{ color: "#F3DFA5", fontSize: "21px", margin: 0 }}>
+                  Order Confirmed!
+                </h2>
+                <p style={{ color: "#B5AA96", fontSize: "12px", marginTop: "8px" }}>
+                  आपके Order की जानकारी सफलतापूर्वक सुरक्षित हो गई है।
+                </p>
+              </div>
 
-              <p style={{ color: "#aaa", fontSize: "13px" }}>
-                इन दोनों Codes को सुरक्षित रखें। इनके बिना Order Track नहीं होगा।
-              </p>
+              <div
+                style={{
+                  padding: "13px",
+                  borderRadius: "10px",
+                  background: "#0D0D10",
+                  marginBottom: "12px",
+                }}
+              >
+                <p style={{ color: "#D4AF37", fontSize: "11px", fontWeight: "bold" }}>
+                  ORDER ID
+                </p>
+                <p
+                  style={{
+                    color: "#F3DFA5",
+                    fontSize: "13px",
+                    overflowWrap: "anywhere",
+                    marginTop: "8px",
+                  }}
+                >
+                  {trackingDetails.id}
+                </p>
+              </div>
 
-              <p style={{ marginTop: "16px", fontSize: "13px", color: "#c084fc" }}>
-                ORDER ID
-              </p>
-              <p style={{ overflowWrap: "anywhere", fontSize: "14px" }}>
-                {trackingDetails.id}
-              </p>
+              <div
+                style={{
+                  padding: "13px",
+                  borderRadius: "10px",
+                  background: "#0D0D10",
+                }}
+              >
+                <p style={{ color: "#D4AF37", fontSize: "11px", fontWeight: "bold" }}>
+                  PRIVATE TRACKING CODE
+                </p>
+                <p
+                  style={{
+                    color: "#F3DFA5",
+                    fontSize: "13px",
+                    overflowWrap: "anywhere",
+                    marginTop: "8px",
+                  }}
+                >
+                  {trackingDetails.token}
+                </p>
+              </div>
 
-              <p style={{ marginTop: "16px", fontSize: "13px", color: "#c084fc" }}>
-                PRIVATE TRACKING CODE
-              </p>
-              <p style={{ overflowWrap: "anywhere", fontSize: "14px" }}>
-                {trackingDetails.token}
+              <p
+                style={{
+                  color: "#C4B99F",
+                  fontSize: "12px",
+                  lineHeight: 1.7,
+                  marginTop: "15px",
+                }}
+              >
+                <ShieldCheck size={15} style={{ display: "inline", verticalAlign: "middle" }} /> इन दोनों Codes को सुरक्षित रखें। इनके बिना आपका Order Track नहीं होगा।
               </p>
 
               <button
                 type="button"
-                onClick={() => {
-                  const details =
-                    `Order ID: ${trackingDetails.id}\n` +
-                    `Tracking Code: ${trackingDetails.token}`;
-                  navigator.clipboard.writeText(details)
-                    .then(() => setMessage("Tracking Details copied successfully!"))
-                    .catch(() => setMessage("Copy नहीं हुआ। Codes manually save करें।"));
-                }}
+                onClick={copyTrackingDetails}
                 style={{
                   width: "100%",
-                  padding: "12px",
-                  marginTop: "18px",
-                  border: "none",
+                  padding: "13px",
+                  marginTop: "16px",
+                  border: "1px solid #D4AF37",
                   borderRadius: "9px",
-                  background: "#9333ea",
-                  color: "white",
+                  background: "linear-gradient(90deg,#B8860B,#F3DFA5)",
+                  color: "#17120A",
                   fontWeight: "bold",
                   cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "9px",
                 }}
               >
-                COPY TRACKING DETAILS
+                {copied ? <CheckCircle2 size={17} /> : <Copy size={17} />}
+                {copied ? "COPIED SUCCESSFULLY" : "COPY TRACKING DETAILS"}
               </button>
             </div>
           )}
         </form>
 
-        <p style={{
-          textAlign: "center",
-          color: "#777",
-          marginTop: "25px",
-        }}>
-          SHAURYA VISUALS © {new Date().getFullYear()}
-        </p>
+        {/* Footer */}
+        <div style={{ textAlign: "center", marginTop: "28px" }}>
+          <p style={{ color: "#D4AF37", fontSize: "12px", letterSpacing: "2px" }}>
+            SHAURYA VISUALS
+          </p>
+          <p style={{ color: "#77716A", fontSize: "11px", marginTop: "8px" }}>
+            Premium Creative Video Editing Studio © {new Date().getFullYear()}
+          </p>
+        </div>
       </div>
     </main>
   );
