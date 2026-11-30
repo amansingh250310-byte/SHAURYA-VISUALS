@@ -4,6 +4,19 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
+import {
+  Crown,
+  LogOut,
+  Video,
+  Globe,
+  IndianRupee,
+  RefreshCw,
+  Trash2,
+  Save,
+  ShieldCheck,
+  ShoppingBag,
+  ExternalLink,
+} from "lucide-react";
 
 type Order = {
   id: string;
@@ -35,6 +48,17 @@ const priceFields = [
   { key: "ten_video_package", label: "10 Video Package" },
 ] as const;
 
+const gold = "#D4AF37";
+const champagne = "#F3DFA5";
+const muted = "#B5AA96";
+
+const cardStyle = {
+  background: "linear-gradient(145deg,#201D18,#111116)",
+  border: "1px solid #715B2B",
+  borderRadius: "16px",
+  padding: "20px",
+};
+
 export default function AdminPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [prices, setPrices] = useState<ServicePrice[]>([]);
@@ -56,6 +80,7 @@ export default function AdminPage() {
     }
 
     setOrders((data || []) as Order[]);
+    setError("");
   };
 
   const loadPrices = async () => {
@@ -219,53 +244,71 @@ export default function AdminPage() {
 
   const inputStyle = {
     width: "100%",
-    padding: "11px",
-    borderRadius: "8px",
-    border: "1px solid #443653",
-    background: "#171720",
-    color: "white",
+    padding: "12px",
+    borderRadius: "9px",
+    border: "1px solid #514329",
+    background: "#111116",
+    color: champagne,
     boxSizing: "border-box" as const,
+    outline: "none",
   };
 
-  const buttonStyle = {
+  const goldButton = {
     padding: "12px 17px",
-    border: "none",
+    border: "1px solid #F3DFA5",
     borderRadius: "9px",
-    background: "linear-gradient(90deg,#9333ea,#c026d3)",
-    color: "white",
+    background: "linear-gradient(90deg,#B8860B,#F3DFA5,#D4AF37)",
+    color: "#17120A",
     fontWeight: "bold",
     cursor: "pointer",
   };
 
+  const sectionTitle = {
+    color: champagne,
+    fontSize: "23px",
+    marginBottom: "8px",
+  };
+
   if (loading) {
     return (
-      <main style={{
-        minHeight: "100vh",
-        background: "#08080d",
-        color: "white",
-        display: "grid",
-        placeItems: "center",
-      }}>
-        Admin Dashboard Loading...
+      <main
+        style={{
+          minHeight: "100vh",
+          background: "#08090D",
+          color: champagne,
+          display: "grid",
+          placeItems: "center",
+        }}
+      >
+        <div style={{ textAlign: "center" }}>
+          <Crown size={40} color={gold} />
+          <p style={{ marginTop: "15px" }}>Admin Dashboard Loading...</p>
+        </div>
       </main>
     );
   }
 
   if (!authorized) {
     return (
-      <main style={{
-        minHeight: "100vh",
-        background: "#08080d",
-        color: "white",
-        display: "grid",
-        placeItems: "center",
-        padding: "20px",
-        textAlign: "center",
-      }}>
-        <div>
-          <h1>🔒 Access Denied</h1>
-          <p style={{ color: "#aaa" }}>{error}</p>
-          <Link href="/login" style={{ color: "#c084fc" }}>
+      <main
+        style={{
+          minHeight: "100vh",
+          background:
+            "radial-gradient(ellipse at top,#29200F,#08090D 70%)",
+          color: champagne,
+          display: "grid",
+          placeItems: "center",
+          padding: "20px",
+          textAlign: "center",
+        }}
+      >
+        <div style={{ ...cardStyle, maxWidth: "430px" }}>
+          <ShieldCheck size={48} color={gold} />
+          <h1 style={{ color: champagne, marginTop: "15px" }}>
+            Access Denied
+          </h1>
+          <p style={{ color: muted }}>{error}</p>
+          <Link href="/login" style={{ color: gold }}>
             Admin Login
           </Link>
         </div>
@@ -274,125 +317,197 @@ export default function AdminPage() {
   }
 
   return (
-    <main style={{
-      minHeight: "100vh",
-      background: "#08080d",
-      color: "white",
-      padding: "25px 16px",
-    }}>
-      <div style={{ maxWidth: "1100px", margin: "auto" }}>
-        <header style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: "15px",
-        }}>
-          <div>
-            <h1 style={{ fontSize: "30px", marginBottom: "5px" }}>
-              SHAURYA VISUALS
-            </h1>
-            <p style={{ color: "#c084fc", marginTop: 0 }}>
-              Admin Dashboard
-            </p>
+    <main
+      style={{
+        minHeight: "100vh",
+        background:
+          "radial-gradient(ellipse at top,#29200F 0%,#100F12 38%,#08090D 75%)",
+        color: "#F5F0E5",
+        padding: "30px 16px",
+      }}
+    >
+      <div style={{ maxWidth: "1150px", margin: "auto" }}>
+
+        {/* HEADER */}
+        <header
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "15px",
+            paddingBottom: "23px",
+            borderBottom: "1px solid #514329",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+            <div
+              style={{
+                width: "55px",
+                height: "55px",
+                borderRadius: "50%",
+                display: "grid",
+                placeItems: "center",
+                background: "linear-gradient(145deg,#F3DFA5,#B8860B)",
+              }}
+            >
+              <Crown size={28} color="#17120A" />
+            </div>
+
+            <div>
+              <h1
+                style={{
+                  fontSize: "clamp(22px,4vw,30px)",
+                  margin: 0,
+                  color: champagne,
+                  letterSpacing: "1px",
+                }}
+              >
+                SHAURYA VISUALS
+              </h1>
+              <p style={{ color: gold, margin: "5px 0 0", fontSize: "13px" }}>
+                Admin Dashboard
+              </p>
+            </div>
           </div>
 
-          <button onClick={logout} style={inputStyle}>
+          <button
+            onClick={logout}
+            style={{
+              ...inputStyle,
+              width: "auto",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              cursor: "pointer",
+              color: "#F28A82",
+              borderColor: "#713C32",
+            }}
+          >
+            <LogOut size={17} />
             Logout
           </button>
         </header>
 
         {/* MANAGEMENT LINKS */}
-        <h2 style={{ marginTop: "30px" }}>Website Management</h2>
+        <section style={{ marginTop: "32px" }}>
+          <h2 style={sectionTitle}>Website Management</h2>
+          <p style={{ color: muted, fontSize: "13px", marginBottom: "18px" }}>
+            Manage your website content and services.
+          </p>
 
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))",
-          gap: "15px",
-        }}>
-          <Link href="/admin/portfolio" style={{
-            background: "#21152e",
-            border: "1px solid #63358a",
-            borderRadius: "13px",
-            padding: "20px",
-            color: "white",
-            textDecoration: "none",
-          }}>
-            <h3>🎬 Manage Videos</h3>
-            <p style={{ color: "#c4b5fd" }}>
-              Upload and delete service videos
-            </p>
-          </Link>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))",
+              gap: "15px",
+            }}
+          >
+            <Link
+              href="/admin/portfolio"
+              style={{
+                ...cardStyle,
+                textDecoration: "none",
+                color: champagne,
+                display: "block",
+              }}
+            >
+              <Video size={27} color={gold} />
+              <h3 style={{ marginBottom: "7px" }}>Manage Videos</h3>
+              <p style={{ color: muted, fontSize: "13px", margin: 0 }}>
+                Upload and delete service videos
+              </p>
+            </Link>
 
-          <a href="#prices" style={{
-            background: "#21152e",
-            border: "1px solid #63358a",
-            borderRadius: "13px",
-            padding: "20px",
-            color: "white",
-            textDecoration: "none",
-          }}>
-            <h3>💰 Manage Prices</h3>
-            <p style={{ color: "#c4b5fd" }}>
-              Edit all six service price lists
-            </p>
-          </a>
+            <a
+              href="#prices"
+              style={{
+                ...cardStyle,
+                textDecoration: "none",
+                color: champagne,
+                display: "block",
+              }}
+            >
+              <IndianRupee size={27} color={gold} />
+              <h3 style={{ marginBottom: "7px" }}>Manage Prices</h3>
+              <p style={{ color: muted, fontSize: "13px", margin: 0 }}>
+                Edit all six service price lists
+              </p>
+            </a>
 
-          <a href="/" style={{
-            background: "#21152e",
-            border: "1px solid #63358a",
-            borderRadius: "13px",
-            padding: "20px",
-            color: "white",
-            textDecoration: "none",
-          }}>
-            <h3>🌐 View Website</h3>
-            <p style={{ color: "#c4b5fd" }}>
-              Open public website
-            </p>
-          </a>
-        </div>
+            <a
+              href="/"
+              style={{
+                ...cardStyle,
+                textDecoration: "none",
+                color: champagne,
+                display: "block",
+              }}
+            >
+              <Globe size={27} color={gold} />
+              <h3 style={{ marginBottom: "7px" }}>View Website</h3>
+              <p style={{ color: muted, fontSize: "13px", margin: 0 }}>
+                Open public website
+              </p>
+            </a>
+          </div>
+        </section>
 
         {/* PRICE MANAGEMENT */}
-        <section id="prices" style={{ marginTop: "40px" }}>
-          <h2>💰 Service Price Management</h2>
-          <p style={{ color: "#aaa" }}>
+        <section id="prices" style={{ marginTop: "45px" }}>
+          <h2 style={sectionTitle}>Service Price Management</h2>
+          <p style={{ color: muted, fontSize: "13px" }}>
             छहों Services की कीमतें यहाँ से बदल सकते हैं।
           </p>
 
           {prices.length === 0 ? (
-            <p style={{ color: "#fbbf24" }}>
+            <p style={{ color: gold }}>
               कोई Price Record नहीं मिला। Database जाँचें।
             </p>
           ) : (
-            <div style={{
-              display: "grid",
-              gap: "18px",
-              marginTop: "20px",
-            }}>
+            <div
+              style={{
+                display: "grid",
+                gap: "18px",
+                marginTop: "20px",
+              }}
+            >
               {prices.map((price) => (
-                <article key={price.service_key} style={{
-                  background: "#15121d",
-                  border: "1px solid #49305e",
-                  borderRadius: "15px",
-                  padding: "20px",
-                }}>
-                  <h3 style={{ color: "#d8b4fe", marginTop: 0 }}>
+                <article
+                  key={price.service_key}
+                  style={{
+                    ...cardStyle,
+                    padding: "clamp(17px,4vw,23px)",
+                  }}
+                >
+                  <h3
+                    style={{
+                      color: champagne,
+                      marginTop: 0,
+                      fontSize: "19px",
+                    }}
+                  >
                     {price.service_name}
                   </h3>
 
-                  <div style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit,minmax(135px,1fr))",
-                    gap: "13px",
-                  }}>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns:
+                        "repeat(auto-fit,minmax(135px,1fr))",
+                      gap: "13px",
+                    }}
+                  >
                     {priceFields.map((field) => (
-                      <label key={field.key} style={{
-                        display: "grid",
-                        gap: "7px",
-                        fontSize: "13px",
-                        color: "#c4b5fd",
-                      }}>
+                      <label
+                        key={field.key}
+                        style={{
+                          display: "grid",
+                          gap: "7px",
+                          fontSize: "13px",
+                          color: gold,
+                        }}
+                      >
                         {field.label}
                         <input
                           style={inputStyle}
@@ -414,12 +529,17 @@ export default function AdminPage() {
                     onClick={() => savePrice(price)}
                     disabled={savingKey === price.service_key}
                     style={{
-                      ...buttonStyle,
+                      ...goldButton,
                       width: "100%",
-                      marginTop: "17px",
+                      marginTop: "18px",
                       opacity: savingKey === price.service_key ? 0.6 : 1,
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      gap: "9px",
                     }}
                   >
+                    <Save size={17} />
                     {savingKey === price.service_key
                       ? "Saving..."
                       : "SAVE " + price.service_name.toUpperCase()}
@@ -430,123 +550,264 @@ export default function AdminPage() {
           )}
 
           {priceMessage && (
-            <p style={{
-              color: priceMessage.includes("Error") ? "#f87171" : "#86efac",
-              overflowWrap: "anywhere",
-            }}>
+            <p
+              role="status"
+              style={{
+                marginTop: "16px",
+                color: priceMessage.includes("Error")
+                  ? "#F28A82"
+                  : "#75D6A0",
+                overflowWrap: "anywhere",
+                fontSize: "13px",
+              }}
+            >
               {priceMessage}
             </p>
           )}
         </section>
 
-        {/* ORDERS */}
-        <section style={{ marginTop: "45px" }}>
-          <h2>Customer Orders</h2>
+        {/* CUSTOMER ORDERS */}
+        <section style={{ marginTop: "48px" }}>
+          <h2 style={sectionTitle}>Customer Orders</h2>
+          <p style={{ color: muted, fontSize: "13px" }}>
+            View customer requests and manage order status.
+          </p>
 
-          <div style={{
-            padding: "20px",
-            borderRadius: "15px",
-            background: "#15121d",
-            border: "1px solid #38234c",
-          }}>
-            <h3 style={{ marginTop: 0 }}>Total Orders</h3>
-            <strong style={{
-              fontSize: "38px",
-              color: "#c084fc",
-            }}>
-              {orders.length}
-            </strong>
-
-            <button
-              onClick={loadOrders}
-              style={{ ...inputStyle, display: "block", marginTop: "12px" }}
+          <div style={{ ...cardStyle, marginTop: "18px" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: "15px",
+              }}
             >
-              ↻ Refresh Orders
-            </button>
+              <div>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "9px",
+                    color: gold,
+                  }}
+                >
+                  <ShoppingBag size={21} />
+                  Total Orders
+                </div>
+
+                <strong
+                  style={{
+                    display: "block",
+                    fontSize: "40px",
+                    color: champagne,
+                    marginTop: "8px",
+                  }}
+                >
+                  {orders.length}
+                </strong>
+              </div>
+
+              <button
+                onClick={loadOrders}
+                style={{
+                  ...goldButton,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                }}
+              >
+                <RefreshCw size={16} />
+                Refresh Orders
+              </button>
+            </div>
           </div>
 
-          {error && <p style={{ color: "#f87171" }}>{error}</p>}
+          {error && (
+            <p style={{ color: "#F28A82", marginTop: "15px" }}>{error}</p>
+          )}
 
           {orders.length === 0 ? (
-            <p style={{ color: "#aaa" }}>अभी कोई Order नहीं है।</p>
+            <div
+              style={{
+                ...cardStyle,
+                marginTop: "18px",
+                textAlign: "center",
+                color: muted,
+              }}
+            >
+              अभी कोई Order नहीं है।
+            </div>
           ) : (
-            <div style={{
-              display: "grid",
-              gap: "18px",
-              marginTop: "18px",
-            }}>
+            <div
+              style={{
+                display: "grid",
+                gap: "18px",
+                marginTop: "18px",
+              }}
+            >
               {orders.map((order) => (
-                <article key={order.id} style={{
-                  background: "#12121a",
-                  border: "1px solid #30283b",
-                  borderRadius: "15px",
-                  padding: "20px",
-                  overflowWrap: "anywhere",
-                }}>
-                  <h3 style={{ color: "#d8b4fe", marginTop: 0 }}>
-                    {order.customer_name}
-                  </h3>
-
-                  <p><b>Email:</b> {order.email}</p>
-                  <p><b>Mobile:</b> {order.phone}</p>
-                  <p><b>Service:</b> {order.service_name}</p>
-                  <p><b>Project Details:</b> {order.details}</p>
-                  <p><b>Budget:</b> {order.budget || "Not Provided"}</p>
-
-                  {order.reference_url && (
-                    <p>
-                      <b>Reference:</b>{" "}
-                      <a href={order.reference_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        style={{ color: "#c084fc" }}>
-                        Open Reference
-                      </a>
-                    </p>
-                  )}
-
-                  <p>
-                    <b>Current Status:</b> {order.status || "Pending"}
-                  </p>
-
-                  <label style={{
-                    display: "grid",
-                    gap: "8px",
-                    maxWidth: "260px",
-                    marginTop: "15px",
-                  }}>
-                    Update Status
-                    <select
-                      value={order.status || "Pending"}
-                      onChange={(e) =>
-                        updateStatus(order.id, e.target.value)
-                      }
-                      style={inputStyle}
-                    >
-                      <option value="Pending">Pending</option>
-                      <option value="Accepted">Accepted</option>
-                      <option value="In Progress">In Progress</option>
-                      <option value="Completed">Completed</option>
-                      <option value="Rejected">Rejected</option>
-                    </select>
-                  </label>
-
-                  <button
-                    onClick={() => deleteOrder(order.id)}
+                <article
+                  key={order.id}
+                  style={{
+                    ...cardStyle,
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  <div
                     style={{
-                      ...inputStyle,
-                      marginTop: "18px",
-                      color: "#f87171",
-                      borderColor: "#7f1d1d",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      gap: "10px",
+                      marginBottom: "18px",
                     }}
                   >
-                    Delete Order
-                  </button>
+                    <h3
+                      style={{
+                        color: champagne,
+                        margin: 0,
+                        fontSize: "19px",
+                      }}
+                    >
+                      {order.customer_name}
+                    </h3>
+
+                    <span
+                      style={{
+                        padding: "6px 12px",
+                        borderRadius: "20px",
+                        border: "1px solid #715B2B",
+                        background: "#17140F",
+                        color: gold,
+                        fontSize: "12px",
+                      }}
+                    >
+                      {order.status || "Pending"}
+                    </span>
+                  </div>
+
+                  <div
+                    style={{
+                      display: "grid",
+                      gap: "11px",
+                      color: "#E4DCCB",
+                      fontSize: "14px",
+                    }}
+                  >
+                    <p><b style={{ color: gold }}>Email:</b> {order.email}</p>
+                    <p><b style={{ color: gold }}>Mobile:</b> {order.phone}</p>
+                    <p><b style={{ color: gold }}>Service:</b> {order.service_name}</p>
+                    <p style={{ lineHeight: 1.7 }}>
+                      <b style={{ color: gold }}>Project Details:</b>
+                      <br />
+                      {order.details}
+                    </p>
+                    <p>
+                      <b style={{ color: gold }}>Budget:</b>{" "}
+                      {order.budget || "Not Provided"}
+                    </p>
+
+                    {order.reference_url && (
+                      <p>
+                        <b style={{ color: gold }}>Reference:</b>{" "}
+                        <a
+                          href={order.reference_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{
+                            color: champagne,
+                            textDecoration: "underline",
+                          }}
+                        >
+                          Open Reference <ExternalLink size={13} style={{ display: "inline" }} />
+                        </a>
+                      </p>
+                    )}
+                  </div>
+
+                  <div
+                    style={{
+                      borderTop: "1px solid #514329",
+                      marginTop: "20px",
+                      paddingTop: "18px",
+                    }}
+                  >
+                    <label
+                      style={{
+                        display: "grid",
+                        gap: "9px",
+                        maxWidth: "300px",
+                        color: gold,
+                        fontSize: "13px",
+                      }}
+                    >
+                      Update Order Status
+                      <select
+                        value={order.status || "Pending"}
+                        onChange={(e) =>
+                          updateStatus(order.id, e.target.value)
+                        }
+                        style={inputStyle}
+                      >
+                        <option value="Pending">Pending</option>
+                        <option value="Accepted">Accepted</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Rejected">Rejected</option>
+                      </select>
+                    </label>
+
+                    <button
+                      onClick={() => deleteOrder(order.id)}
+                      style={{
+                        ...inputStyle,
+                        width: "auto",
+                        marginTop: "18px",
+                        padding: "11px 17px",
+                        color: "#F28A82",
+                        borderColor: "#713C32",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Trash2 size={16} />
+                      Delete Order
+                    </button>
+                  </div>
                 </article>
               ))}
             </div>
           )}
         </section>
+
+        {/* FOOTER */}
+        <footer
+          style={{
+            textAlign: "center",
+            borderTop: "1px solid #514329",
+            marginTop: "45px",
+            paddingTop: "23px",
+          }}
+        >
+          <Crown size={22} color={gold} style={{ margin: "0 auto 8px" }} />
+          <p
+            style={{
+              color: gold,
+              fontSize: "12px",
+              letterSpacing: "3px",
+              margin: 0,
+            }}
+          >
+            SHAURYA VISUALS
+          </p>
+          <p style={{ color: "#77716A", fontSize: "11px" }}>
+            Admin Control Panel © {new Date().getFullYear()}
+          </p>
+        </footer>
       </div>
     </main>
   );
