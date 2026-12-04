@@ -58,10 +58,11 @@ export default function ReviewsPage() {
           review_text: review.trim(),
         });
 
-      if (error) {
-        setMessage("Something went wrong. Please try again later.");
-        setSuccess(false);
-      } else {
+if (error) {
+  console.error("Review Submission Error:", error);
+  setMessage(error.message);
+  setSuccess(false);
+} else {
         setSuccess(true);
         setMessage(
           "Your review has been submitted successfully. It will appear on our website after admin approval."
@@ -71,10 +72,13 @@ export default function ReviewsPage() {
         setHoverRating(0);
         setReview("");
       }
-    } catch {
-      setMessage("Something went wrong. Please try again later.");
-      setSuccess(false);
-    } finally {
+    } catch (err) {
+  console.error("Review Submission Error:", err);
+  setMessage(
+    err instanceof Error ? err.message : "Unknown submission error"
+  );
+  setSuccess(false);
+} finally {
       setLoading(false);
     }
   }
