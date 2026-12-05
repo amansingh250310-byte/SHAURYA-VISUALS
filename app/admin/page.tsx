@@ -16,6 +16,8 @@ import {
   ShieldCheck,
   ShoppingBag,
   ExternalLink,
+  Clock,
+  CheckCircle2,
 } from "lucide-react";
 
 type Order = {
@@ -28,6 +30,9 @@ type Order = {
   reference_url: string | null;
   budget: string | null;
   status: string | null;
+  progress_stage: string | null;
+  progress_message: string | null;
+  progress_updated_at: string | null;
 };
 
 type ServicePrice = {
@@ -48,6 +53,13 @@ const priceFields = [
   { key: "ten_video_package", label: "10 Video Package" },
 ] as const;
 
+const progressStages = [
+  "Order Received",
+  "Editing Started",
+  "Quality Checking",
+  "Completed",
+];
+
 const gold = "#D4AF37";
 const champagne = "#F3DFA5";
 const muted = "#B5AA96";
@@ -67,6 +79,8 @@ export default function AdminPage() {
   const [error, setError] = useState("");
   const [savingKey, setSavingKey] = useState("");
   const [priceMessage, setPriceMessage] = useState("");
+  const [progressSavingId, setProgressSavingId] = useState("");
+  const [progressMessage, setProgressMessage] = useState("");
 
   const loadOrders = async () => {
     const { data, error } = await supabase
@@ -219,6 +233,58 @@ export default function AdminPage() {
     );
   };
 
+  const changeProgress = (
+    id: string,
+    field: "progress_stage" | "progress_message",
+    value: string
+  ) => {
+    setOrders((previous) =>
+      previous.map((order) =>
+        order.id === id
+          ? { ...order, [field]: value }
+          : order
+      )
+    );
+  };
+
+  const saveProgress = async (order: Order) => {
+    setProgressSavingId(order.id);
+    setProgressMessage("");
+
+    const updatedAt = new Date().toISOString();
+
+    const { error } = await supabase
+      .from("orders")
+      .update({
+        progress_stage: order.progress_stage || "Order Received",
+        progress_message: order.progress_message || "",
+        progress_updated_at: updatedAt,
+      })
+      .eq("id", order.id);
+
+    if (error) {
+      setProgressMessage(
+        "Progress Update Error: " + error.message
+      );
+      setProgressSavingId("");
+      return;
+    }
+
+    setOrders((previous) =>
+      previous.map((item) =>
+        item.id === order.id
+          ? { ...item, progress_updated_at: updatedAt }
+          : item
+      )
+    );
+
+    setProgressMessage(
+      "✓ " + order.customer_name + " का Progress सफलतापूर्वक Update हो गया।"
+    );
+
+    setProgressSavingId("");
+  };
+
   const deleteOrder = async (id: string) => {
     if (!confirm("क्या आप इस Order को Delete करना चाहते हैं?")) return;
 
@@ -240,6 +306,18 @@ export default function AdminPage() {
   const logout = async () => {
     await supabase.auth.signOut();
     window.location.href = "/";
+  };
+
+  const formatDate = (date: string | null) => {
+    if (!date) return "Not Updated";
+
+    return new Date(date).toLocaleString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   };
 
   const inputStyle = {
@@ -282,7 +360,9 @@ export default function AdminPage() {
       >
         <div style={{ textAlign: "center" }}>
           <Crown size={40} color={gold} />
-          <p style={{ marginTop: "15px" }}>Admin Dashboard Loading...</p>
+          <p style={{ marginTop: "15px" }}>
+            Admin Dashboard Loading...
+          </p>
         </div>
       </main>
     );
@@ -727,6 +807,7 @@ export default function AdminPage() {
                     )}
                   </div>
 
+                  {/* ORDER STATUS */}
                   <div
                     style={{
                       borderTop: "1px solid #514329",
@@ -758,29 +839,182 @@ export default function AdminPage() {
                         <option value="Rejected">Rejected</option>
                       </select>
                     </label>
+                  </div>
 
-                    <button
-                      onClick={() => deleteOrder(order.id)}
+                  {/* ADVANCED PROGRESS TRACKER */}
+                  <div
+                    style={{
+                      marginTop: "23px",
+                      padding: "18px",
+                      borderRadius: "13px",
+                      border: "1px solid rgba(212,175,55,0.45)",
+                      background:
+                        "linear-gradient(145deg,#17140F,#111116)",
+                    }}
+                  >
+                    <h3
                       style={{
-                        ...inputStyle,
-                        width: "auto",
-                        marginTop: "18px",
-                        padding: "11px 17px",
-                        color: "#F28A82",
-                        borderColor: "#713C32",
+                        color: champagne,
+                        marginTop: 0,
                         display: "flex",
                         alignItems: "center",
-                        gap: "8px",
-                        cursor: "pointer",
+                        gap: "9px",
+                        fontSize: "17px",
                       }}
                     >
-                      <Trash2 size={16} />
-                      Delete Order
+                      <CheckCircle2 size={21} color={gold} />
+                      Customer Progress Tracker
+                    </h3>
+
+                    <p
+                      style={{
+                        color: muted,
+                        fontSize: "12px",
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      यहाँ से ग्राहक को दिखाई देने वाली Editing Progress Update करें।
+                    </p>
+
+                    <label
+                      style={{
+                        display: "grid",
+                        gap: "8px",
+                        color: gold,
+                        fontSize: "13px",
+                        marginTop: "17px",
+                      }}
+                    >
+                      Current Progress Stage
+
+                      <select
+                        value={order.progress_stage || "Order Received"}
+                        onChange={(e) =>
+                          changeProgress(
+                            order.id,
+                            "progress_stage",
+                            e.target.value
+                          )
+                        }
+                        style={inputStyle}
+                      >
+                        {progressStages.map((stage) => (
+                          <option key={stage} value={stage}>
+                            {stage}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label
+                      style={{
+                        display: "grid",
+                        gap: "8px",
+                        color: gold,
+                        fontSize: "13px",
+                        marginTop: "17px",
+                      }}
+                    >
+                      Message for Customer
+
+                      <textarea
+                        value={order.progress_message || ""}
+                        onChange={(e) =>
+                          changeProgress(
+                            order.id,
+                            "progress_message",
+                            e.target.value
+                          )
+                        }
+                        placeholder="Example: Your video editing is going smoothly. We will update you soon."
+                        maxLength={500}
+                        rows={4}
+                        style={{
+                          ...inputStyle,
+                          resize: "vertical",
+                          lineHeight: 1.6,
+                          fontFamily: "inherit",
+                        }}
+                      />
+
+                      <span style={{ color: muted, fontSize: "11px" }}>
+                        {(order.progress_message || "").length}/500 characters
+                      </span>
+                    </label>
+
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "7px",
+                        color: muted,
+                        fontSize: "12px",
+                        marginTop: "14px",
+                      }}
+                    >
+                      <Clock size={15} color={gold} />
+                      Last Updated: {formatDate(order.progress_updated_at)}
+                    </div>
+
+                    <button
+                      onClick={() => saveProgress(order)}
+                      disabled={progressSavingId === order.id}
+                      style={{
+                        ...goldButton,
+                        width: "100%",
+                        marginTop: "17px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "9px",
+                        opacity:
+                          progressSavingId === order.id ? 0.6 : 1,
+                      }}
+                    >
+                      <Save size={17} />
+                      {progressSavingId === order.id
+                        ? "Saving Progress..."
+                        : "SAVE CUSTOMER PROGRESS"}
                     </button>
                   </div>
+
+                  <button
+                    onClick={() => deleteOrder(order.id)}
+                    style={{
+                      ...inputStyle,
+                      width: "auto",
+                      marginTop: "18px",
+                      padding: "11px 17px",
+                      color: "#F28A82",
+                      borderColor: "#713C32",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <Trash2 size={16} />
+                    Delete Order
+                  </button>
                 </article>
               ))}
             </div>
+          )}
+
+          {progressMessage && (
+            <p
+              role="status"
+              style={{
+                marginTop: "18px",
+                color: progressMessage.includes("Error")
+                  ? "#F28A82"
+                  : "#75D6A0",
+                fontSize: "13px",
+                overflowWrap: "anywhere",
+              }}
+            >
+              {progressMessage}
+            </p>
           )}
         </section>
 
