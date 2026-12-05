@@ -11,6 +11,8 @@ import {
   MessageCircle,
   CheckCircle2,
   Menu,
+  Star,
+  Quote,
 } from "lucide-react";
 
 type PortfolioItem = {
@@ -20,6 +22,14 @@ type PortfolioItem = {
   description: string | null;
   media_url: string;
   media_type: string;
+};
+
+type CustomerReview = {
+  id: string;
+  customer_name: string;
+  rating: number;
+  review_text: string;
+  created_at: string;
 };
 
 const whatsapp =
@@ -79,6 +89,9 @@ export default function Home() {
   const [portfolioLoading, setPortfolioLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
 
+  const [reviews, setReviews] = useState<CustomerReview[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+
   // Load public portfolio projects
   useEffect(() => {
     let active = true;
@@ -102,6 +115,37 @@ export default function Home() {
     }
 
     loadPortfolio();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Load latest 6 public customer reviews
+  useEffect(() => {
+    let active = true;
+
+    async function loadReviews() {
+      const { data, error } = await supabase
+        .from("customer_reviews")
+        .select(
+          "id, customer_name, rating, review_text, created_at"
+        )
+        .order("created_at", { ascending: false })
+        .limit(6);
+
+      if (!active) return;
+
+      if (error) {
+        console.error("Customer reviews loading error:", error.message);
+      } else {
+        setReviews((data || []) as CustomerReview[]);
+      }
+
+      setReviewsLoading(false);
+    }
+
+    loadReviews();
 
     return () => {
       active = false;
@@ -146,6 +190,14 @@ export default function Home() {
     };
   }, []);
 
+  function formatReviewDate(date: string) {
+    return new Date(date).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  }
+
   return (
     <main
       style={{
@@ -185,6 +237,7 @@ export default function Home() {
             <a href="#services">Services</a>
             <a href="#portfolio">Portfolio</a>
             <a href="#pricing">Pricing</a>
+            <a href="#reviews">Reviews</a>
           </div>
 
           <div className="hero-actions">
@@ -548,6 +601,221 @@ export default function Home() {
               }}
             >
               Get a Free Quote <ArrowRight size={18} />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* CUSTOMER REVIEWS */}
+      <section
+        id="reviews"
+        className="section"
+        style={{
+          background:
+            "linear-gradient(145deg,#0b090d,#15101c,#08070b)",
+          padding: "85px 0",
+          borderTop: "1px solid rgba(212,175,55,0.2)",
+          borderBottom: "1px solid rgba(212,175,55,0.2)",
+        }}
+      >
+        <div className="container">
+          <div className="eyebrow centered">
+            <Sparkles size={15} color="#d4af37" />
+            CUSTOMER EXPERIENCES
+          </div>
+
+          <h2
+            className="section-title"
+            style={{ textAlign: "center" }}
+          >
+            WHAT OUR{" "}
+            <span style={{ color: "#e4bd55" }}>CUSTOMERS SAY</span>
+          </h2>
+
+          <p className="section-subtitle">
+            Real feedback from customers of SHAURYA VISUALS.
+          </p>
+
+          {reviewsLoading ? (
+            <p className="portfolio-note" style={{ textAlign: "center" }}>
+              Loading customer reviews...
+            </p>
+          ) : reviews.length > 0 ? (
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns:
+                  "repeat(auto-fit,minmax(min(100%,280px),1fr))",
+                gap: 22,
+                marginTop: 35,
+              }}
+            >
+              {reviews.map((item) => (
+                <article
+                  key={item.id}
+                  style={{
+                    position: "relative",
+                    padding: 25,
+                    borderRadius: 17,
+                    background:
+                      "linear-gradient(145deg,#19131d,#0d0b10)",
+                    border: "1px solid rgba(212,175,55,0.3)",
+                    boxShadow: "0 10px 30px rgba(0,0,0,0.25)",
+                  }}
+                >
+                  <Quote
+                    size={28}
+                    color="#a855f7"
+                    style={{ marginBottom: 12 }}
+                  />
+
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: 5,
+                      marginBottom: 16,
+                    }}
+                  >
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        size={18}
+                        fill={
+                          star <= item.rating
+                            ? "#D4AF37"
+                            : "transparent"
+                        }
+                        color={
+                          star <= item.rating
+                            ? "#D4AF37"
+                            : "#625D68"
+                        }
+                      />
+                    ))}
+                  </div>
+
+                  <p
+                    style={{
+                      color: "#ddd5e2",
+                      fontSize: 14,
+                      lineHeight: 1.8,
+                      overflowWrap: "anywhere",
+                      whiteSpace: "pre-wrap",
+                      minHeight: 85,
+                      marginBottom: 22,
+                    }}
+                  >
+                    {item.review_text}
+                  </p>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 12,
+                      borderTop: "1px solid rgba(212,175,55,0.18)",
+                      paddingTop: 16,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 42,
+                        height: 42,
+                        flexShrink: 0,
+                        display: "grid",
+                        placeItems: "center",
+                        borderRadius: "50%",
+                        background:
+                          "linear-gradient(135deg,#d4af37,#a855f7)",
+                        color: "#08070b",
+                        fontWeight: 800,
+                        fontSize: 18,
+                      }}
+                    >
+                      {item.customer_name.charAt(0).toUpperCase()}
+                    </div>
+
+                    <div style={{ minWidth: 0 }}>
+                      <h3
+                        style={{
+                          color: "#f3dfa5",
+                          fontSize: 15,
+                          margin: 0,
+                          overflowWrap: "anywhere",
+                        }}
+                      >
+                        {item.customer_name}
+                      </h3>
+
+                      <span
+                        style={{
+                          color: "#9993a0",
+                          fontSize: 12,
+                        }}
+                      >
+                        {formatReviewDate(item.created_at)}
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div
+              style={{
+                textAlign: "center",
+                padding: "35px 20px",
+                border: "1px dashed rgba(212,175,55,0.3)",
+                borderRadius: 16,
+                marginTop: 30,
+              }}
+            >
+              <MessageCircle
+                size={30}
+                color="#d4af37"
+                style={{ margin: "0 auto 12px" }}
+              />
+              <h3 style={{ color: "#f3dfa5" }}>
+                Be Our First Reviewer
+              </h3>
+              <p style={{ color: "#aaa3b2", fontSize: 14 }}>
+                Your experience and feedback matter to us.
+              </p>
+            </div>
+          )}
+
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              flexWrap: "wrap",
+              gap: 14,
+              marginTop: 35,
+            }}
+          >
+            <a
+              href="/reviews"
+              className="primary-btn"
+              style={{
+                background: "linear-gradient(135deg,#d4af37,#f5df9b)",
+                color: "#100d06",
+              }}
+            >
+              <Star size={18} />
+              Write a Review
+              <ArrowRight size={18} />
+            </a>
+
+            <a
+              href="/reviews"
+              className="outline-btn"
+              style={{
+                borderColor: "#a855f7",
+                color: "#e9c8ff",
+              }}
+            >
+              View All Reviews
+              <ArrowRight size={17} />
             </a>
           </div>
         </div>
