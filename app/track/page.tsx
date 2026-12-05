@@ -11,13 +11,26 @@ import {
   CalendarDays,
   CheckCircle2,
   AlertCircle,
+  Circle,
+  MessageSquare,
+  RefreshCw,
 } from "lucide-react";
 
 type OrderResult = {
   status: string;
   service_name: string;
   created_at: string;
+  progress_stage: string | null;
+  progress_message: string | null;
+  progress_updated_at: string | null;
 };
+
+const progressStages = [
+  "Order Received",
+  "Editing Started",
+  "Quality Checking",
+  "Completed",
+];
 
 export default function TrackOrderPage() {
   const [orderId, setOrderId] = useState("");
@@ -32,28 +45,34 @@ export default function TrackOrderPage() {
     setError("");
     setOrder(null);
 
-    const { data, error: rpcError } = await supabase.rpc("track_order", {
-      p_order_id: orderId.trim(),
-      p_tracking_token: trackingCode.trim(),
-    });
+    try {
+      const { data, error: rpcError } = await supabase.rpc("track_order", {
+        p_order_id: orderId.trim(),
+        p_tracking_token: trackingCode.trim(),
+      });
 
-    setLoading(false);
+      if (rpcError) {
+        console.error("Tracking error:", rpcError);
+        setError("Tracking अभी उपलब्ध नहीं है। कृपया बाद में कोशिश करें।");
+        return;
+      }
 
-    if (rpcError) {
-      console.error("Tracking error:", rpcError);
-      setError("Tracking अभी उपलब्ध नहीं है। कृपया बाद में कोशिश करें।");
-      return;
+      if (!data || data.length === 0) {
+        setError("Order नहीं मिला। Order ID और Tracking Code जाँचें।");
+        return;
+      }
+
+      setOrder(data[0] as OrderResult);
+    } catch (err) {
+      console.error(err);
+      setError("कुछ गलत हुआ। कृपया दोबारा कोशिश करें।");
+    } finally {
+      setLoading(false);
     }
-
-    if (!data || data.length === 0) {
-      setError("Order नहीं मिला। Order ID और Tracking Code जाँचें।");
-      return;
-    }
-
-    setOrder(data[0] as OrderResult);
   }
 
-  const status = order?.status?.toLowerCase();
+  const currentStage = order?.progress_stage || "Order Received";
+  const stageIndex = progressStages.indexOf(currentStage);
 
   const statusInfo: Record<string, { label: string; color: string }> = {
     pending: { label: "Pending", color: "#F0BD45" },
@@ -64,6 +83,8 @@ export default function TrackOrderPage() {
     rejected: { label: "Rejected", color: "#F28A82" },
     cancelled: { label: "Cancelled", color: "#F28A82" },
   };
+
+  const status = order?.status?.toLowerCase();
 
   const currentStatus = status
     ? statusInfo[status] || {
@@ -93,6 +114,15 @@ export default function TrackOrderPage() {
     marginBottom: "20px",
   };
 
+  const formatDate = (value: string | null | undefined) => {
+    if (!value) return "Not available";
+
+    return new Date(value).toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  };
+
   return (
     <main
       style={{
@@ -103,8 +133,7 @@ export default function TrackOrderPage() {
         padding: "45px 16px",
       }}
     >
-      <div style={{ maxWidth: "600px", margin: "auto" }}>
-
+      <div style={{ maxWidth: "650px", margin: "auto" }}>
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: "32px" }}>
           <div
@@ -154,11 +183,11 @@ export default function TrackOrderPage() {
           </h1>
 
           <p style={{ color: "#B5AA96", fontSize: "14px", lineHeight: 1.7 }}>
-            Track your project and check the latest order status.
+            Follow every stage of your creative project.
           </p>
         </div>
 
-        {/* Tracking Form */}
+        {/* Main Card */}
         <div
           style={{
             padding: "clamp(20px,5vw,30px)",
@@ -237,7 +266,11 @@ export default function TrackOrderPage() {
                 gap: "9px",
               }}
             >
-              <Search size={17} />
+              {loading ? (
+                <RefreshCw size={17} />
+              ) : (
+                <Search size={17} />
+              )}
               {loading ? "CHECKING ORDER..." : "TRACK MY ORDER"}
             </button>
           </form>
@@ -299,14 +332,7 @@ export default function TrackOrderPage() {
                   marginBottom: "13px",
                 }}
               >
-                <p
-                  style={{
-                    color: "#D4AF37",
-                    fontSize: "11px",
-                    fontWeight: "bold",
-                    letterSpacing: "1px",
-                  }}
-                >
+                <p style={{ color: "#D4AF37", fontSize: "11px", fontWeight: "bold", letterSpacing: "1px" }}>
                   SERVICE
                 </p>
                 <p style={{ color: "#F3DFA5", marginTop: "8px", fontSize: "15px" }}>
@@ -314,7 +340,7 @@ export default function TrackOrderPage() {
                 </p>
               </div>
 
-              {/* Status */}
+              {/* Order Status */}
               <div
                 style={{
                   padding: "15px",
@@ -323,25 +349,11 @@ export default function TrackOrderPage() {
                   marginBottom: "13px",
                 }}
               >
-                <p
-                  style={{
-                    color: "#D4AF37",
-                    fontSize: "11px",
-                    fontWeight: "bold",
-                    letterSpacing: "1px",
-                  }}
-                >
+                <p style={{ color: "#D4AF37", fontSize: "11px", fontWeight: "bold", letterSpacing: "1px" }}>
                   ORDER STATUS
                 </p>
 
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    marginTop: "10px",
-                  }}
-                >
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "10px" }}>
                   <span
                     style={{
                       width: "9px",
@@ -351,19 +363,140 @@ export default function TrackOrderPage() {
                       boxShadow: `0 0 12px ${currentStatus.color}`,
                     }}
                   />
-                  <p
-                    style={{
-                      color: currentStatus.color,
-                      fontSize: "22px",
-                      fontWeight: "bold",
-                    }}
-                  >
+                  <p style={{ color: currentStatus.color, fontSize: "22px", fontWeight: "bold" }}>
                     {currentStatus.label}
                   </p>
                 </div>
               </div>
 
-              {/* Date */}
+              {/* Progress Timeline */}
+              <div
+                style={{
+                  padding: "20px 16px",
+                  background: "#0D0D10",
+                  border: "1px solid #514329",
+                  borderRadius: "12px",
+                  marginBottom: "13px",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "9px", marginBottom: "22px" }}>
+                  <RefreshCw size={19} color="#D4AF37" />
+                  <h3 style={{ color: "#F3DFA5", fontSize: "16px", margin: 0 }}>
+                    Project Progress
+                  </h3>
+                </div>
+
+                {progressStages.map((stage, index) => {
+                  const done = stageIndex >= 0 && index <= stageIndex;
+                  const active = index === stageIndex;
+
+                  return (
+                    <div
+                      key={stage}
+                      style={{
+                        display: "flex",
+                        gap: "14px",
+                        minHeight: index === progressStages.length - 1 ? "35px" : "65px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: "25px",
+                          flexShrink: 0,
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                        }}
+                      >
+                        {done ? (
+                          <CheckCircle2
+                            size={23}
+                            color={active ? "#F3DFA5" : "#75D6A0"}
+                          />
+                        ) : (
+                          <Circle size={23} color="#75694E" />
+                        )}
+
+                        {index !== progressStages.length - 1 && (
+                          <div
+                            style={{
+                              width: "2px",
+                              flex: 1,
+                              minHeight: "35px",
+                              background: done ? "#75D6A0" : "#514329",
+                              marginTop: "5px",
+                            }}
+                          />
+                        )}
+                      </div>
+
+                      <div style={{ paddingBottom: "20px" }}>
+                        <p
+                          style={{
+                            color: active ? "#F3DFA5" : done ? "#75D6A0" : "#938978",
+                            fontSize: "14px",
+                            fontWeight: active ? 800 : 600,
+                            margin: 0,
+                          }}
+                        >
+                          {stage}
+                          {active ? "  • CURRENT STAGE" : ""}
+                        </p>
+
+                        <p style={{ color: "#817968", fontSize: "11px", marginTop: "5px" }}>
+                          {done
+                            ? "Stage reached"
+                            : "Waiting for this stage"}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Customer Message */}
+              <div
+                style={{
+                  padding: "17px",
+                  background: "#17140F",
+                  border: "1px solid #715B2B",
+                  borderRadius: "12px",
+                  marginBottom: "13px",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "9px", marginBottom: "10px" }}>
+                  <MessageSquare size={19} color="#D4AF37" />
+                  <h3 style={{ color: "#F3DFA5", fontSize: "14px", margin: 0 }}>
+                    Message From Our Team
+                  </h3>
+                </div>
+
+                <p style={{ color: "#D0C3A8", fontSize: "13px", lineHeight: 1.8, whiteSpace: "pre-wrap" }}>
+                  {order.progress_message?.trim() ||
+                    "No additional message from our team yet."}
+                </p>
+              </div>
+
+              {/* Last Updated */}
+              <div
+                style={{
+                  padding: "15px",
+                  background: "#0D0D10",
+                  borderRadius: "10px",
+                  marginBottom: "13px",
+                }}
+              >
+                <p style={{ color: "#D4AF37", fontSize: "11px", fontWeight: "bold", letterSpacing: "1px" }}>
+                  LAST PROGRESS UPDATE
+                </p>
+
+                <p style={{ color: "#F3DFA5", marginTop: "9px", display: "flex", alignItems: "center", gap: "9px", fontSize: "13px" }}>
+                  <Clock size={16} color="#D4AF37" />
+                  {formatDate(order.progress_updated_at)}
+                </p>
+              </div>
+
+              {/* Order Date */}
               <div
                 style={{
                   padding: "15px",
@@ -371,29 +504,13 @@ export default function TrackOrderPage() {
                   borderRadius: "10px",
                 }}
               >
-                <p
-                  style={{
-                    color: "#D4AF37",
-                    fontSize: "11px",
-                    fontWeight: "bold",
-                    letterSpacing: "1px",
-                  }}
-                >
+                <p style={{ color: "#D4AF37", fontSize: "11px", fontWeight: "bold", letterSpacing: "1px" }}>
                   ORDER DATE
                 </p>
 
-                <p
-                  style={{
-                    color: "#F3DFA5",
-                    marginTop: "9px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "9px",
-                    fontSize: "14px",
-                  }}
-                >
+                <p style={{ color: "#F3DFA5", marginTop: "9px", display: "flex", alignItems: "center", gap: "9px", fontSize: "14px" }}>
                   <CalendarDays size={16} color="#D4AF37" />
-                  {new Date(order.created_at).toLocaleDateString("en-IN")}
+                  {formatDate(order.created_at)}
                 </p>
               </div>
 
@@ -407,7 +524,7 @@ export default function TrackOrderPage() {
                 }}
               >
                 <Clock size={13} style={{ display: "inline", verticalAlign: "middle" }} />{" "}
-                Order status is updated by the SHAURYA VISUALS team.
+                Progress is updated by the SHAURYA VISUALS team.
               </p>
             </div>
           )}
