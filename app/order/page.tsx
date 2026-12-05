@@ -3,19 +3,43 @@
 
 import { useState, type FormEvent } from "react";
 import { supabase } from "../../lib/supabase";
-import { Copy, CheckCircle2, Crown, ShieldCheck } from "lucide-react";
+import {
+  Copy,
+  CheckCircle2,
+  Crown,
+  ShieldCheck,
+  MessageCircle,
+} from "lucide-react";
+
+const WHATSAPP_NUMBER = "917007927037";
+
+type OrderForm = {
+  customer_name: string;
+  email: string;
+  phone: string;
+  service_name: string;
+  details: string;
+  reference_url: string;
+  budget: string;
+};
+
+type TrackingDetails = {
+  id: string;
+  token: string;
+};
 
 export default function OrderPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const [trackingDetails, setTrackingDetails] = useState<{
-    id: string;
-    token: string;
-  } | null>(null);
+  const [trackingDetails, setTrackingDetails] =
+    useState<TrackingDetails | null>(null);
 
-  const [form, setForm] = useState({
+  const [submittedOrder, setSubmittedOrder] =
+    useState<OrderForm | null>(null);
+
+  const [form, setForm] = useState<OrderForm>({
     customer_name: "",
     email: "",
     phone: "",
@@ -26,17 +50,23 @@ export default function OrderPage() {
   });
 
   function updateField(
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
     setLoading(true);
     setMessage("");
     setTrackingDetails(null);
+    setSubmittedOrder(null);
     setCopied(false);
+
+    const submittedForm = { ...form };
 
     const orderId = crypto.randomUUID();
     const trackingToken = crypto.randomUUID();
@@ -45,13 +75,14 @@ export default function OrderPage() {
       {
         id: orderId,
         tracking_token: trackingToken,
-        customer_name: form.customer_name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        service_name: form.service_name,
-        details: form.details.trim(),
-        reference_url: form.reference_url.trim() || null,
-        budget: form.budget.trim() || null,
+        customer_name: submittedForm.customer_name.trim(),
+        email: submittedForm.email.trim(),
+        phone: submittedForm.phone.trim(),
+        service_name: submittedForm.service_name,
+        details: submittedForm.details.trim(),
+        reference_url:
+          submittedForm.reference_url.trim() || null,
+        budget: submittedForm.budget.trim() || null,
       },
     ]);
 
@@ -67,6 +98,8 @@ export default function OrderPage() {
       id: orderId,
       token: trackingToken,
     });
+
+    setSubmittedOrder(submittedForm);
 
     setMessage("आपका Order सफलतापूर्वक Submit हो गया!");
 
@@ -118,6 +151,48 @@ export default function OrderPage() {
     }
   }
 
+  function getWhatsAppLink() {
+    if (!trackingDetails || !submittedOrder) return "#";
+
+    const budgetText = submittedOrder.budget.trim()
+      ? `₹${submittedOrder.budget.trim()}`
+      : "Not specified";
+
+    const whatsappMessage = `
+SHAURYA VISUALS - NEW ORDER NOTIFICATION
+
+New customer order received!
+
+CUSTOMER DETAILS
+Name: ${submittedOrder.customer_name}
+Email: ${submittedOrder.email}
+Phone: ${submittedOrder.phone}
+
+PROJECT DETAILS
+Service Section: ${submittedOrder.service_name}
+Customer Budget: ${budgetText}
+
+Project Description:
+${submittedOrder.details}
+
+Reference Video:
+${submittedOrder.reference_url || "Not provided"}
+
+ORDER INFORMATION
+Order ID: ${trackingDetails.id}
+Tracking Code: ${trackingDetails.token}
+
+Please review this order and contact the customer.
+
+SHAURYA VISUALS
+Premium Creative Video Editing Studio
+    `.trim();
+
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+      whatsappMessage
+    )}`;
+  }
+
   return (
     <main
       style={{
@@ -129,7 +204,6 @@ export default function OrderPage() {
       }}
     >
       <div style={{ maxWidth: "680px", margin: "auto" }}>
-
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: "32px" }}>
           <div
@@ -254,12 +328,20 @@ export default function OrderPage() {
               required
             >
               <option value="">Choose a service</option>
-              <option value="Instagram Reels Editing">Instagram Reels Editing</option>
-              <option value="YouTube Video Editing">YouTube Video Editing</option>
-              <option value="Wedding Video Editing">Wedding Video Editing</option>
+              <option value="Instagram Reels Editing">
+                Instagram Reels Editing
+              </option>
+              <option value="YouTube Video Editing">
+                YouTube Video Editing
+              </option>
+              <option value="Wedding Video Editing">
+                Wedding Video Editing
+              </option>
               <option value="Promotional Video">Promotional Video</option>
               <option value="Business Video">Business Video</option>
-              <option value="Other Creative Editing">Other Creative Editing</option>
+              <option value="Other Creative Editing">
+                Other Creative Editing
+              </option>
             </select>
           </label>
 
@@ -300,7 +382,7 @@ export default function OrderPage() {
               name="budget"
               value={form.budget}
               onChange={updateField}
-              placeholder="Enter your budget"
+              placeholder="Enter your budget (e.g. 500)"
             />
           </label>
 
@@ -344,15 +426,14 @@ export default function OrderPage() {
           )}
 
           {/* Tracking Details */}
-          {trackingDetails && (
+          {trackingDetails && submittedOrder && (
             <div
               style={{
                 marginTop: "25px",
                 padding: "20px",
                 borderRadius: "15px",
                 border: "1px solid #D4AF37",
-                background:
-                  "linear-gradient(145deg,#29200F,#17140F)",
+                background: "linear-gradient(145deg,#29200F,#17140F)",
                 boxShadow: "0 5px 25px #D4AF3715",
               }}
             >
@@ -423,9 +504,14 @@ export default function OrderPage() {
                   marginTop: "15px",
                 }}
               >
-                <ShieldCheck size={15} style={{ display: "inline", verticalAlign: "middle" }} /> इन दोनों Codes को सुरक्षित रखें। इनके बिना आपका Order Track नहीं होगा।
+                <ShieldCheck
+                  size={15}
+                  style={{ display: "inline", verticalAlign: "middle" }}
+                />{" "}
+                इन दोनों Codes को सुरक्षित रखें। इनके बिना आपका Order Track नहीं होगा।
               </p>
 
+              {/* Copy Tracking Details */}
               <button
                 type="button"
                 onClick={copyTrackingDetails}
@@ -448,6 +534,47 @@ export default function OrderPage() {
                 {copied ? <CheckCircle2 size={17} /> : <Copy size={17} />}
                 {copied ? "COPIED SUCCESSFULLY" : "COPY TRACKING DETAILS"}
               </button>
+
+              {/* WhatsApp Notification */}
+              <a
+                href={getWhatsAppLink()}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  width: "100%",
+                  padding: "15px",
+                  marginTop: "13px",
+                  border: "1px solid #4ADE80",
+                  borderRadius: "10px",
+                  background: "linear-gradient(90deg,#15803D,#22C55E)",
+                  color: "#FFFFFF",
+                  fontWeight: 800,
+                  fontSize: "14px",
+                  letterSpacing: "0.5px",
+                  textDecoration: "none",
+                  boxSizing: "border-box",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "10px",
+                }}
+              >
+                <MessageCircle size={20} />
+                SEND ORDER ON WHATSAPP
+              </a>
+
+              <p
+                style={{
+                  color: "#A99D88",
+                  fontSize: "11px",
+                  textAlign: "center",
+                  lineHeight: 1.6,
+                  marginTop: "12px",
+                }}
+              >
+                WhatsApp खुलेगा और Order का Message तैयार मिलेगा।
+                भेजने के लिए WhatsApp में Send दबाएँ।
+              </p>
             </div>
           )}
         </form>
