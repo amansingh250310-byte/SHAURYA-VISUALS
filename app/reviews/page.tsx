@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import {
@@ -14,9 +14,18 @@ import {
   MessageSquare,
   Heart,
   Award,
+  Trash2,
 } from "lucide-react";
 
 import "./reviews.css";
+
+type CustomerReview = {
+  id: string;
+  customer_name: string;
+  rating: number;
+  review_text: string;
+  created_at: string;
+};
 
 export default function ReviewsPage() {
   const [name, setName] = useState("");
@@ -27,6 +36,11 @@ export default function ReviewsPage() {
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
 
+  const [reviews, setReviews] = useState<CustomerReview[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
   const ratingLabels = [
     "",
     "Poor",
@@ -35,6 +49,40 @@ export default function ReviewsPage() {
     "Very Good",
     "Excellent!",
   ];
+
+  const fetchReviews = useCallback(async () => {
+    setReviewsLoading(true);
+
+    const { data, error } = await supabase
+      .from("customer_reviews")
+      .select("id, customer_name, rating, review_text, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Fetch Reviews Error:", error);
+    } else {
+      setReviews((data || []) as CustomerReview[]);
+    }
+
+    setReviewsLoading(false);
+  }, []);
+
+  const checkAdmin = useCallback(async () => {
+    const { data, error } = await supabase.rpc("is_admin");
+
+    if (error) {
+      console.error("Admin Check Error:", error);
+      setIsAdmin(false);
+      return;
+    }
+
+    setIsAdmin(data === true);
+  }, []);
+
+  useEffect(() => {
+    void fetchReviews();
+    void checkAdmin();
+  }, [fetchReviews, checkAdmin]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -58,29 +106,66 @@ export default function ReviewsPage() {
           review_text: review.trim(),
         });
 
-if (error) {
-  console.error("Review Submission Error:", error);
-  setMessage(error.message);
-  setSuccess(false);
-} else {
+      if (error) {
+        console.error("Review Submission Error:", error);
+        setMessage(error.message);
+        setSuccess(false);
+      } else {
         setSuccess(true);
         setMessage(
-          "Your review has been submitted successfully. It will appear on our website after admin approval."
+          "Your review has been published successfully. Thank you for your feedback!"
         );
+
         setName("");
         setRating(5);
         setHoverRating(0);
         setReview("");
+
+        await fetchReviews();
       }
     } catch (err) {
-  console.error("Review Submission Error:", err);
-  setMessage(
-    err instanceof Error ? err.message : "Unknown submission error"
-  );
-  setSuccess(false);
-} finally {
+      console.error("Review Submission Error:", err);
+      setMessage(
+        err instanceof Error ? err.message : "Unknown submission error"
+      );
+      setSuccess(false);
+    } finally {
       setLoading(false);
     }
+  }
+
+  async function handleDelete(id: string) {
+    if (!isAdmin || deletingId) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to permanently delete this review?"
+    );
+
+    if (!confirmed) return;
+
+    setDeletingId(id);
+
+    const { error } = await supabase
+      .from("customer_reviews")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      console.error("Delete Review Error:", error);
+      alert("Unable to delete review: " + error.message);
+    } else {
+      setReviews((current) => current.filter((item) => item.id !== id));
+    }
+
+    setDeletingId(null);
+  }
+
+  function formatDate(date: string) {
+    return new Date(date).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
   }
 
   return (
@@ -122,7 +207,7 @@ if (error) {
           <div className="rv-trust-row">
             <span>
               <ShieldCheck size={17} />
-              Admin Reviewed
+              Public Customer Reviews
             </span>
             <span>
               <Heart size={17} />
@@ -168,11 +253,11 @@ if (error) {
 
               <div className="rv-process-item">
                 <div className="rv-process-icon gold">
-                  <ShieldCheck size={19} />
+                  <Send size={19} />
                 </div>
                 <div>
-                  <h4>02. Admin Review</h4>
-                  <p>Your submission is checked by our admin.</p>
+                  <h4>02. Submit Your Feedback</h4>
+                  <p>Your review is published immediately.</p>
                 </div>
               </div>
 
@@ -181,8 +266,8 @@ if (error) {
                   <CheckCircle2 size={19} />
                 </div>
                 <div>
-                  <h4>03. Published</h4>
-                  <p>Approved reviews become visible on our website.</p>
+                  <h4>03. Visible to Everyone</h4>
+                  <p>Visitors can read your public review.</p>
                 </div>
               </div>
             </div>
@@ -324,12 +409,85 @@ if (error) {
 
                 <p className="rv-disclaimer">
                   By submitting, you confirm that this feedback reflects
-                  your honest experience. Reviews are published only after
-                  admin approval.
+                  your honest experience. Your review will be visible
+                  publicly after submission.
                 </p>
               </form>
             </div>
           </section>
+        </section>
+
+        <section className="rv-reviews-section">
+          <div className="rv-reviews-heading">
+            <span className="rv-kicker">
+              <Heart size={15} />
+              CUSTOMER EXPERIENCES
+            </span>
+            <h2>What Our Customers Say</h2>
+            <p>
+              Real feedback shared by customers of SHAURYA VISUALS.
+            </p>
+            <span className="rv-review-count">
+              {reviews.length} {reviews.length === 1 ? "Review" : "Reviews"}
+            </span>
+          </div>
+
+          {reviewsLoading ? (
+            <div className="rv-reviews-empty">Loading customer reviews...</div>
+          ) : reviews.length === 0 ? (
+            <div className="rv-reviews-empty">
+              <MessageSquare size={28} />
+              <h3>No reviews yet</h3>
+              <p>Be the first to share your experience!</p>
+            </div>
+          ) : (
+            <div className="rv-reviews-grid">
+              {reviews.map((item) => (
+                <article className="rv-review-card" key={item.id}>
+                  <div className="rv-review-card-top">
+                    <div className="rv-review-avatar">
+                      {item.customer_name.charAt(0).toUpperCase()}
+                    </div>
+
+                    <div className="rv-review-person">
+                      <h3>{item.customer_name}</h3>
+                      <span>{formatDate(item.created_at)}</span>
+                    </div>
+
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        className="rv-delete-button"
+                        onClick={() => handleDelete(item.id)}
+                        disabled={deletingId === item.id}
+                        aria-label="Delete review"
+                        title="Delete review"
+                      >
+                        <Trash2 size={17} />
+                        {deletingId === item.id ? "Deleting..." : "Delete"}
+                      </button>
+                    )}
+                  </div>
+
+                  <div
+                    className="rv-review-stars"
+                    aria-label={`${item.rating} out of 5 stars`}
+                  >
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        size={17}
+                        fill={star <= item.rating ? "#D4AF37" : "transparent"}
+                        color={star <= item.rating ? "#D4AF37" : "#625D68"}
+                      />
+                    ))}
+                  </div>
+
+                  <p className="rv-review-text">{item.review_text}</p>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <footer className="rv-footer">
