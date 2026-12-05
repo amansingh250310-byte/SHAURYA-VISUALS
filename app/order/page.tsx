@@ -562,6 +562,33 @@ Premium Creative Video Editing Studio
                 <MessageCircle size={20} />
                 SEND ORDER ON WHATSAPP
               </a>
+              
+<a
+  href="https://www.instagram.com/sahjanwa_editor?bql=MWI4eGI2N2EyZTI3dA"
+  target="_blank"
+  rel="noopener noreferrer"
+  style={{
+    width: "100%",
+    padding: "15px",
+    marginTop: "12px",
+    border: "1px solid #C13584",
+    borderRadius: "10px",
+    background: "linear-gradient(90deg,#833AB4,#C13584,#E1306C)",
+    color: "#FFFFFF",
+    fontWeight: 800,
+    fontSize: "14px",
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "10px",
+    textDecoration: "none",
+    boxSizing: "border-box",
+  }}
+>
+  FOLLOW US ON INSTAGRAM
+</a>
+
 
               <p
                 style={{
