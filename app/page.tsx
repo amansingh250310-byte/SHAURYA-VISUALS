@@ -32,6 +32,9 @@ type CustomerReview = {
   created_at: string;
 };
 
+const instagram =
+  "https://www.instagram.com/sahjanwa_editor?bql=MWI4eGI2N2EyZTI3dA";
+
 const whatsapp =
   "https://wa.me/917007927037?text=" +
   encodeURIComponent(
@@ -316,6 +319,26 @@ export default function Home() {
             }}
           >
             <MessageCircle size={18} /> Contact Us
+          </a>
+
+          {/* INSTAGRAM BUTTON */}
+          <a
+            href={instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="outline-btn"
+            style={{
+              border: "1px solid #C13584",
+              color: "#FFFFFF",
+              background:
+                "linear-gradient(135deg,#833AB4,#C13584,#E1306C)",
+              boxShadow: "0 0 18px rgba(193,53,132,0.2)",
+              textDecoration: "none",
+            }}
+          >
+            <Instagram size={18} />
+            Follow Instagram
+            <ArrowRight size={17} />
           </a>
         </div>
       </section>
@@ -911,11 +934,20 @@ export default function Home() {
               <MessageCircle size={19} />
             </a>
 
-            <a href="#contact" aria-label="Instagram">
+            {/* REAL INSTAGRAM PROFILE */}
+            <a
+              href={instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+            >
               <Instagram size={19} />
             </a>
 
-            <a href="#contact" aria-label="YouTube">
+            <a
+              href="#contact"
+              aria-label="YouTube"
+            >
               <Youtube size={19} />
             </a>
           </div>
